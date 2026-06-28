@@ -1,0 +1,2907 @@
+<!doctype html>
+<html lang="en" class="scroll-smooth">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    />
+    <title>❤️ The Buchua Universe ❤️</title>
+
+    <!-- PWA & Meta -->
+    <meta name="theme-color" content="#050505" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;700&family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              black: "#050505",
+              rosegold: "#B76E79",
+              softpink: "#FFB6C1",
+              netflix: "#E50914",
+              spotify: "#1DB954",
+              whatsapp: "#25D366",
+            },
+            fontFamily: {
+              sans: ["Inter", "sans-serif"],
+              heading: ["Playfair Display", "serif"],
+              handwriting: ["Caveat", "cursive"],
+            },
+            animation: {
+              "pulse-slow": "pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite",
+              sway: "sway 4s ease-in-out infinite",
+              rain: "rain 1s linear infinite",
+              heartbeat: "heartbeat 1s infinite",
+            },
+            keyframes: {
+              sway: {
+                "0%, 100%": { transform: "rotate(-2deg)" },
+                "50%": { transform: "rotate(2deg)" },
+              },
+              rain: {
+                "0%": { transform: "translateY(-10px)" },
+                "100%": { transform: "translateY(100vh)" },
+              },
+              heartbeat: {
+                "0%, 100%": { transform: "scale(1)" },
+                "15%": { transform: "scale(1.15)" },
+                "30%": { transform: "scale(1)" },
+                "45%": { transform: "scale(1.15)" },
+              },
+            },
+          },
+        },
+      };
+    </script>
+
+    <style>
+      /* Base & Scrollbar */
+      body {
+        background-color: #050505;
+        color: #fffff0;
+        overflow-x: hidden;
+        -webkit-tap-highlight-color: transparent;
+      }
+      ::-webkit-scrollbar {
+        width: 6px;
+        height: 6px;
+      }
+      ::-webkit-scrollbar-track {
+        background: #050505;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: #b76e79;
+        border-radius: 10px;
+      }
+      .no-scrollbar::-webkit-scrollbar {
+        display: none;
+      }
+      .no-scrollbar {
+        -ms-overflow-style: none;
+        scrollbar-width: none;
+      }
+
+      /* UI Elements */
+      .glass-panel {
+        background: rgba(15, 15, 15, 0.6);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+      }
+      .glass-card {
+        background: linear-gradient(
+          145deg,
+          rgba(255, 255, 255, 0.05),
+          rgba(255, 255, 255, 0.01)
+        );
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.05);
+        transition: all 0.3s ease;
+      }
+      .glass-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 30px rgba(183, 110, 121, 0.2);
+        border-color: rgba(183, 110, 121, 0.4);
+      }
+
+      /* Layers */
+      #webgl-container,
+      #weather-layer {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100vh;
+        pointer-events: none;
+      }
+      #webgl-container {
+        z-index: -2;
+      }
+      #weather-layer {
+        z-index: -1;
+        overflow: hidden;
+      }
+      .raindrop {
+        position: absolute;
+        width: 1px;
+        height: 20px;
+        background: linear-gradient(transparent, rgba(255, 255, 255, 0.4));
+        animation: rain linear infinite;
+      }
+      .weather-sunny {
+        background: radial-gradient(
+          circle at top right,
+          rgba(255, 223, 0, 0.15),
+          transparent 50%
+        );
+      }
+
+      /* Virtual Phone */
+      .iphone-wrapper {
+        width: 100%;
+        display: flex;
+        justify-content: center;
+        transform: scale(0.95);
+        margin-top: -20px;
+      }
+      @media (min-width: 640px) {
+        .iphone-wrapper {
+          transform: scale(1);
+          margin-top: 0;
+        }
+      }
+      .iphone-frame {
+        border: 14px solid #1a1a1a;
+        border-radius: 50px;
+        box-shadow:
+          inset 0 0 10px rgba(0, 0, 0, 0.8),
+          0 20px 50px rgba(0, 0, 0, 0.6);
+        background: #000;
+        overflow: hidden;
+        position: relative;
+        width: 320px;
+        height: 650px;
+      }
+      .iphone-notch {
+        position: absolute;
+        top: 0;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 120px;
+        height: 25px;
+        background: #1a1a1a;
+        border-bottom-left-radius: 15px;
+        border-bottom-right-radius: 15px;
+        z-index: 20;
+      }
+      .app-icon {
+        border-radius: 18px;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+        transition: transform 0.2s;
+      }
+      .app-icon:active {
+        transform: scale(0.9);
+      }
+
+      /* WhatsApp Chat */
+      .wa-bg {
+        background-color: #0b141a;
+        opacity: 0.95;
+      }
+      .wa-msg-in {
+        background: #202c33;
+        color: #e9edef;
+        border-radius: 0 8px 8px 8px;
+      }
+      .wa-msg-out {
+        background: #005c4b;
+        color: #e9edef;
+        border-radius: 8px 0 8px 8px;
+      }
+
+      /* Love Letter Envelope */
+      .envelope {
+        position: relative;
+        width: 100%;
+        height: 220px;
+        background: #8b0000;
+        border-radius: 0 0 10px 10px;
+        cursor: pointer;
+        transition: margin 0.5s ease;
+        box-shadow: 0 10px 30px rgba(139, 0, 0, 0.4);
+        margin: 0 auto;
+        max-width: 350px;
+      }
+      .envelope::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        border-left: 175px solid transparent;
+        border-right: 175px solid transparent;
+        border-top: 110px solid #a52a2a;
+        transform-origin: top;
+        transition: transform 0.6s ease;
+        z-index: 4;
+        pointer-events: none;
+      }
+      .envelope.open::before {
+        transform: rotateX(180deg);
+        z-index: 1;
+      }
+      .envelope.open {
+        margin-bottom: 500px;
+      }
+      .letter-paper {
+        position: absolute;
+        bottom: 0;
+        left: 2.5%;
+        width: 95%;
+        height: 90%;
+        background: #fff8e7;
+        color: #111;
+        padding: 25px 20px;
+        border-radius: 5px;
+        transition:
+          transform 0.8s ease,
+          height 0.8s ease;
+        z-index: 2;
+        font-family: "Caveat", cursive !important;
+        font-size: 1.4rem;
+        line-height: 1.3;
+        overflow: hidden;
+        box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.1);
+        border: 1px solid #e0d5b1;
+      }
+      .envelope.open .letter-paper {
+        transform: translateY(-100px);
+        height: 75vh;
+        max-height: 600px;
+        z-index: 50;
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8);
+        overflow-y: auto;
+      }
+
+      /* Flip Cards & Polaroids */
+      .flip-card {
+        perspective: 1000px;
+      }
+      .flip-card-inner {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        transition: transform 0.6s;
+        transform-style: preserve-3d;
+      }
+      .flip-card.flipped .flip-card-inner {
+        transform: rotateY(180deg);
+      }
+      .flip-card-front,
+      .flip-card-back {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        backface-visibility: hidden;
+        border-radius: 1rem;
+      }
+      .flip-card-back {
+        transform: rotateY(180deg);
+      }
+      .polaroid {
+        background: #fff;
+        padding: 10px 10px 40px 10px;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+        cursor: grab;
+        transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        transform-style: preserve-3d;
+      }
+      .polaroid:active {
+        cursor: grabbing;
+      }
+      .polaroid.flipped {
+        transform: rotateY(180deg) scale(1.1) !important;
+        z-index: 50 !important;
+      }
+      .polaroid-front {
+        backface-visibility: hidden;
+      }
+      .polaroid-back {
+        background: #fff8e7;
+        transform: rotateY(180deg);
+        backface-visibility: hidden;
+        position: absolute;
+        inset: 0;
+        padding: 20px;
+        font-family: "Caveat";
+        color: #333;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+      }
+
+      /* Premium Gift Boxes */
+      .premium-gift {
+        position: relative;
+        width: 120px;
+        height: 120px;
+        cursor: pointer;
+        transition: transform 0.3s;
+        perspective: 1000px;
+        margin: 0 auto;
+      }
+      .premium-gift:hover {
+        transform: scale(1.05) translateY(-5px);
+      }
+      .pg-base {
+        position: absolute;
+        bottom: 0;
+        width: 100%;
+        height: 85px;
+        border-radius: 8px;
+        box-shadow:
+          inset -10px -10px 20px rgba(0, 0, 0, 0.3),
+          0 10px 20px rgba(0, 0, 0, 0.5);
+        display: flex;
+        justify-content: center;
+        overflow: hidden;
+      }
+      .pg-base::after {
+        content: "";
+        position: absolute;
+        width: 20px;
+        height: 100%;
+        background: #ffd700;
+        box-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+      }
+      .pg-lid {
+        position: absolute;
+        top: 0;
+        left: -5%;
+        width: 110%;
+        height: 40px;
+        border-radius: 6px;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.5);
+        display: flex;
+        justify-content: center;
+        z-index: 10;
+        transition: transform 0.6s cubic-bezier(0.25, 1, 0.5, 1);
+        transform-origin: top left;
+      }
+      .pg-lid::after {
+        content: "";
+        position: absolute;
+        width: 20px;
+        height: 100%;
+        background: #ffdf00;
+      }
+      .pg-bow {
+        position: absolute;
+        top: -18px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 45px;
+        height: 22px;
+        background: transparent;
+        border: 4px solid #ffd700;
+        border-radius: 50%;
+        z-index: 11;
+        transition:
+          transform 0.6s,
+          opacity 0.4s;
+      }
+      .premium-gift.open .pg-lid {
+        transform: rotate(-105deg) translateY(-20px) translateX(-10px);
+      }
+      .premium-gift.open .pg-bow {
+        transform: translateX(-50%) scale(0);
+        opacity: 0;
+      }
+      .pg-glow {
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(
+          circle,
+          rgba(255, 255, 255, 0.8) 0%,
+          transparent 70%
+        );
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.5s;
+        z-index: 15;
+        mix-blend-mode: overlay;
+      }
+      .premium-gift.open .pg-glow {
+        opacity: 1;
+        animation: pulse 2s infinite;
+      }
+      .box-red .pg-base,
+      .box-red .pg-lid {
+        background: linear-gradient(135deg, #e52d27, #b31217);
+      }
+      .box-purple .pg-base,
+      .box-purple .pg-lid {
+        background: linear-gradient(135deg, #8e2de2, #4a00e0);
+      }
+
+      /* Wheel Game */
+      .wheel-container {
+        position: relative;
+        width: 260px;
+        height: 260px;
+        border-radius: 50%;
+        border: 6px solid #b76e79;
+        overflow: hidden;
+        box-shadow: 0 0 20px rgba(183, 110, 121, 0.5);
+        transition: transform 4s cubic-bezier(0.25, 0.1, 0.25, 1);
+        margin: 0 auto;
+      }
+      .wheel-slice {
+        position: absolute;
+        width: 50%;
+        height: 50%;
+        transform-origin: bottom right;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding-right: 20px;
+        font-weight: bold;
+        color: white;
+        text-shadow: 1px 1px 2px black;
+        font-size: 14px;
+      }
+      .wheel-pointer {
+        position: absolute;
+        top: -15px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 0;
+        height: 0;
+        border-left: 20px solid transparent;
+        border-right: 20px solid transparent;
+        border-top: 40px solid white;
+        z-index: 10;
+        filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.5));
+      }
+
+      /* Timelines & Netflix */
+      .timeline-container {
+        border-left: 2px solid rgba(183, 110, 121, 0.5);
+        padding-left: 20px;
+        position: relative;
+      }
+      .netflix-row {
+        display: flex;
+        overflow-x: auto;
+        gap: 1rem;
+        padding: 1rem 0;
+        scroll-snap-type: x mandatory;
+      }
+      .netflix-item {
+        flex: 0 0 240px;
+        height: 135px;
+        border-radius: 8px;
+        scroll-snap-align: start;
+        background-size: cover;
+        background-position: center;
+        position: relative;
+        transition: transform 0.3s;
+        cursor: pointer;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+      }
+      .netflix-item:hover {
+        transform: scale(1.05);
+        z-index: 10;
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.5);
+      }
+    </style>
+  </head>
+  <body
+    class="antialiased text-white selection:bg-rosegold selection:text-white"
+  >
+    <div id="webgl-container"></div>
+    <div id="weather-layer"></div>
+
+    <!-- AUDIO PLAYERS (Local Path References) -->
+    <audio id="bg-music" loop>
+      <source src="assets/audio/bg-music.mp3" type="audio/mpeg" />
+    </audio>
+    <audio id="voice-player"></audio>
+    <!-- src injected by JS -->
+    <audio id="heartbeat-sound" loop>
+      <source src="assets/audio/heartbeat.mp3" type="audio/mpeg" />
+    </audio>
+    <audio id="gift-chime">
+      <source src="assets/audio/gift-chime.mp3" type="audio/mpeg" />
+    </audio>
+
+    <!-- ================= CINEMATIC CALL INTRO ================= -->
+    <div
+      id="intro-screen"
+      class="fixed inset-0 z-[100] flex flex-col justify-between pt-16 pb-12 px-6 bg-cover bg-center"
+      style="background-image: url(&quot;assets/images/intro-bg.png&quot;)"
+    >
+      <div class="absolute inset-0 bg-black/75 backdrop-blur-md"></div>
+      <div class="relative z-10 text-center space-y-4">
+        <h2
+          class="text-xl tracking-widest text-white/80 uppercase font-sans text-sm"
+        >
+          Incoming Video Call
+        </h2>
+        <h1 class="text-5xl font-heading font-bold text-white animate-pulse">
+          Budhua ❤️
+        </h1>
+        <p class="text-rosegold font-handwriting text-2xl">
+          Buchua's Universe is calling...
+        </p>
+      </div>
+      <div
+        class="relative z-10 flex justify-around w-full max-w-sm mx-auto mb-8"
+      >
+        <button
+          id="btn-decline"
+          class="w-16 h-16 rounded-full bg-red-500 flex items-center justify-center animate-pulse-slow shadow-[0_0_20px_rgba(255,0,0,0.5)]"
+        >
+          <i class="ph-fill ph-phone-disconnect text-3xl"></i>
+        </button>
+        <button
+          id="btn-accept"
+          class="w-16 h-16 rounded-full bg-green-500 flex items-center justify-center animate-pulse-slow shadow-[0_0_20px_rgba(0,255,0,0.5)]"
+        >
+          <i class="ph-fill ph-phone-call text-3xl"></i>
+        </button>
+      </div>
+      <div
+        id="wrong-msg"
+        class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-3xl font-handwriting text-red-500 opacity-0 pointer-events-none transition-opacity w-full text-center z-20"
+      >
+        Wrong Answer Buchua 😏
+      </div>
+    </div>
+
+    <!-- ================= MAIN APP ================= -->
+    <main
+      id="app-content"
+      class="hidden relative z-10 w-full min-h-screen pb-32"
+    >
+      <!-- Header -->
+      <header
+        class="fixed top-0 w-full z-50 glass-panel py-3 px-6 flex justify-between items-center transition-transform duration-300"
+      >
+        <h1
+          class="font-heading text-lg font-bold text-rosegold tracking-widest"
+        >
+          BUCHUA <span class="hidden sm:inline">UNIVERSE</span>
+        </h1>
+        <div class="flex gap-4">
+          <button
+            id="weather-btn"
+            class="text-white hover:text-softpink transition"
+          >
+            <i class="ph-fill ph-cloud-sun text-2xl"></i>
+          </button>
+          <button
+            id="music-btn"
+            class="text-white hover:text-softpink transition"
+          >
+            <i class="ph-fill ph-speaker-high text-2xl"></i>
+          </button>
+        </div>
+      </header>
+
+      <!-- Weather Modal -->
+      <div
+        id="weather-modal"
+        class="fixed top-16 right-4 glass-panel p-4 rounded-xl z-50 hidden flex-col gap-3"
+      >
+        <button
+          class="w-full text-left px-3 py-2 rounded hover:bg-white/10 flex items-center gap-2"
+          onclick="setWeather('sunny')"
+        >
+          ☀️ Happy
+        </button>
+        <button
+          class="w-full text-left px-3 py-2 rounded hover:bg-white/10 flex items-center gap-2"
+          onclick="setWeather('rain')"
+        >
+          🌧️ Missing You
+        </button>
+        <button
+          class="w-full text-left px-3 py-2 rounded hover:bg-white/10 flex items-center gap-2"
+          onclick="setWeather('stars')"
+        >
+          ✨ Late Night
+        </button>
+        <button
+          class="w-full text-left px-3 py-2 rounded hover:bg-white/10 flex items-center gap-2"
+          onclick="setWeather('anniversary')"
+        >
+          🎉 Anniversary
+        </button>
+      </div>
+
+      <!-- HERO SECTION -->
+      <section
+        class="min-h-screen flex flex-col items-center justify-center text-center px-4 pt-20"
+      >
+        <h2
+          class="font-handwriting text-5xl md:text-7xl text-softpink opacity-0 gsap-init"
+        >
+          Hello My Sona,
+        </h2>
+        <h1
+          class="font-heading text-4xl md:text-6xl font-bold opacity-0 gsap-init mt-4 leading-tight"
+        >
+          Welcome to Our <br />
+          <span class="text-rosegold">Infinite Universe.</span>
+        </h1>
+
+        <div
+          class="glass-panel mt-12 rounded-3xl p-6 relative overflow-hidden inline-block opacity-0 gsap-init delay-200 w-full max-w-md"
+        >
+          <h3 class="text-sm tracking-widest text-white/50 mb-4 uppercase">
+            Together Since 28 June 2025
+          </h3>
+          <div
+            id="live-counter"
+            class="grid grid-cols-3 sm:grid-cols-6 gap-4 font-sans font-bold text-2xl sm:text-3xl"
+          ></div>
+        </div>
+
+        <button
+          id="heartbeat-btn"
+          class="mt-8 px-6 py-3 rounded-full bg-white/5 border border-white/20 text-white flex items-center gap-3 hover:bg-white/10 transition opacity-0 gsap-init delay-300 shadow-lg"
+        >
+          <i class="ph-fill ph-heart text-netflix"></i
+          ><span class="text-sm font-bold">Heartbeat Mode</span>
+        </button>
+        <p class="mt-12 text-sm text-white/40 animate-pulse cursor-pointer">
+          Scroll down or drag the stars...
+        </p>
+      </section>
+
+      <!-- STATISTICS -->
+      <section class="py-10 px-4 max-w-5xl mx-auto opacity-0 gsap-scroll">
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+          <div class="glass-card rounded-2xl p-6 text-center">
+            <h4 class="text-white/60 text-xs uppercase tracking-widest">
+              Love
+            </h4>
+            <p class="text-3xl text-softpink font-bold mt-2">∞</p>
+          </div>
+          <div class="glass-card rounded-2xl p-6 text-center">
+            <h4 class="text-white/60 text-xs uppercase tracking-widest">
+              Trust & Care
+            </h4>
+            <p class="text-3xl text-rosegold font-bold mt-2">100%</p>
+          </div>
+          <div class="glass-card rounded-2xl p-6 text-center">
+            <h4 class="text-white/60 text-xs uppercase tracking-widest">
+              Cuteness
+            </h4>
+            <p class="text-3xl text-purple-400 font-bold mt-2">999%</p>
+          </div>
+          <div class="glass-card rounded-2xl p-6 text-center">
+            <h4 class="text-white/60 text-xs uppercase tracking-widest">
+              Fights Won
+            </h4>
+            <p class="text-2xl text-white font-bold mt-2">
+              Buchua
+              <span class="text-xs block text-white/50 mt-1">(Always)</span>
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- VERTICAL TIMELINE -->
+      <section class="py-20 px-4 max-w-3xl mx-auto opacity-0 gsap-scroll">
+        <h2 class="text-center font-heading text-4xl mb-12">Our Journey</h2>
+        <div class="timeline-container ml-6 sm:ml-0" id="story-timeline"></div>
+      </section>
+
+      <!-- APPLE MEMORIES ENGINE -->
+      <section
+        class="py-20 px-4 max-w-md mx-auto relative opacity-0 gsap-scroll"
+      >
+        <h2
+          class="text-center font-bold text-2xl mb-8 tracking-widest text-white/80"
+        >
+          FOR YOU
+        </h2>
+        <div
+          class="relative w-full aspect-[3/4] rounded-3xl overflow-hidden shadow-2xl cursor-pointer group"
+          id="memory-card"
+        >
+          <img
+            id="mem-img"
+            src=""
+            class="absolute inset-0 w-full h-full object-cover transition-transform duration-[10s] group-hover:scale-110"
+          />
+          <div
+            class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent"
+          ></div>
+          <div class="absolute bottom-6 left-6 right-6 text-left">
+            <p
+              class="text-xs uppercase tracking-widest text-white/70 font-semibold mb-1"
+            >
+              ON THIS DAY
+            </p>
+            <h3
+              id="mem-title"
+              class="text-3xl font-heading font-bold text-white mb-2 leading-tight"
+            >
+              Memory
+            </h3>
+            <p id="mem-desc" class="text-sm text-white/80 line-clamp-2">Desc</p>
+          </div>
+        </div>
+        <div class="flex justify-center mt-6">
+          <button
+            onclick="nextMemory()"
+            class="bg-white/10 hover:bg-white/20 px-6 py-3 rounded-full font-bold transition flex items-center gap-2 text-sm shadow-md border border-white/5"
+          >
+            <i class="ph-bold ph-arrows-clockwise"></i> Show Another Memory
+          </button>
+        </div>
+      </section>
+
+      <!-- NETFLIX VIDEO WALL -->
+      <section
+        class="py-20 pl-4 md:pl-10 opacity-0 gsap-scroll overflow-hidden"
+      >
+        <h2 class="font-sans text-xl font-bold mb-6 flex items-center gap-2">
+          <span class="text-netflix font-black text-3xl">N</span> Our
+          Blockbusters
+        </h2>
+        <div class="netflix-row no-scrollbar" id="netflix-wall"></div>
+        <p class="text-xs text-white/40 mt-2 ml-2">
+          (Scroll horizontally to view videos)
+        </p>
+      </section>
+
+      <!-- VIRTUAL iPHONE -->
+      <section class="py-20 px-4 opacity-0 gsap-scroll overflow-hidden">
+        <h2 class="text-center font-heading text-4xl mb-12">Buchua's iPhone</h2>
+        <div class="iphone-wrapper">
+          <div class="iphone-frame">
+            <div class="iphone-notch"></div>
+            <!-- Home Screen -->
+            <div
+              id="phone-home"
+              class="absolute inset-0 bg-cover bg-center p-6 pt-16 flex flex-col justify-between transition-transform"
+              style="
+                background-image: url(&quot;assets/images/phone-wallpaper.jpg&quot;);
+                background-color: #222;
+              "
+            >
+              <div class="text-center drop-shadow-md">
+                <p class="text-6xl font-thin mt-4 tracking-tight">09:41</p>
+                <p class="text-sm font-medium mt-1">Saturday, 28 June</p>
+              </div>
+              <div class="grid grid-cols-4 gap-4 mb-4">
+                <div
+                  onclick="openApp('whatsapp')"
+                  class="flex flex-col items-center gap-1 cursor-pointer group"
+                >
+                  <div
+                    class="w-14 h-14 bg-whatsapp app-icon flex items-center justify-center text-white text-3xl"
+                  >
+                    <i class="ph-fill ph-whatsapp-logo"></i>
+                  </div>
+                  <span class="text-[10px] font-medium drop-shadow-md"
+                    >Chats</span
+                  >
+                </div>
+                <div
+                  onclick="openApp('gallery')"
+                  class="flex flex-col items-center gap-1 cursor-pointer group"
+                >
+                  <div
+                    class="w-14 h-14 bg-gradient-to-br from-yellow-400 via-red-500 to-purple-500 app-icon flex items-center justify-center text-white text-2xl"
+                  >
+                    <i class="ph-fill ph-image"></i>
+                  </div>
+                  <span class="text-[10px] font-medium drop-shadow-md"
+                    >Photos</span
+                  >
+                </div>
+                <div
+                  onclick="openApp('music')"
+                  class="flex flex-col items-center gap-1 cursor-pointer group"
+                >
+                  <div
+                    class="w-14 h-14 bg-black border border-white/20 app-icon flex items-center justify-center text-spotify text-3xl"
+                  >
+                    <i class="ph-fill ph-spotify-logo"></i>
+                  </div>
+                  <span class="text-[10px] font-medium drop-shadow-md"
+                    >Spotify</span
+                  >
+                </div>
+                <div
+                  onclick="openApp('calendar')"
+                  class="flex flex-col items-center gap-1 cursor-pointer group"
+                >
+                  <div
+                    class="w-14 h-14 bg-white app-icon flex flex-col items-center justify-center text-black"
+                  >
+                    <span
+                      class="text-[8px] text-red-500 font-bold uppercase tracking-widest mt-1"
+                      >Jun</span
+                    ><span class="text-xl font-light leading-tight">28</span>
+                  </div>
+                  <span class="text-[10px] font-medium drop-shadow-md"
+                    >Calendar</span
+                  >
+                </div>
+              </div>
+            </div>
+
+            <!-- 1. WhatsApp -->
+            <div
+              id="app-whatsapp"
+              class="absolute inset-0 wa-bg flex flex-col translate-x-full transition-transform duration-300 z-10"
+            >
+              <div
+                class="bg-[#075e54] pt-12 pb-2 px-3 flex items-center gap-3 text-white shadow-md"
+              >
+                <button onclick="closeApp('whatsapp')" class="text-xl p-1">
+                  <i class="ph-bold ph-caret-left"></i>
+                </button>
+                <div
+                  class="w-8 h-8 bg-white/20 rounded-full flex items-center justify-center overflow-hidden"
+                >
+                  <img
+                    src="assets/images/whatsapp-dp.jpg"
+                    alt="DP"
+                    class="w-full h-full object-cover"
+                  />
+                </div>
+                <div class="flex-1">
+                  <h3 class="font-bold text-sm leading-tight">
+                    Meri Buchua ❤️
+                  </h3>
+                  <p class="text-[10px] text-white/80">online</p>
+                </div>
+              </div>
+              <div
+                class="flex-1 overflow-y-auto p-3 space-y-2 flex flex-col relative no-scrollbar"
+                id="chat-replay-container"
+              >
+                <div
+                  class="bg-[#182229] text-white/50 text-[10px] py-1 px-3 rounded-lg self-center mb-2"
+                >
+                  28 June 2025
+                </div>
+              </div>
+              <div class="bg-[#202c33] p-2 flex items-center gap-2">
+                <button
+                  id="start-chat-btn"
+                  class="w-full bg-[#00a884] text-white text-sm font-bold py-3 rounded-full shadow-lg"
+                >
+                  Replay Our Chat
+                </button>
+              </div>
+            </div>
+            <!-- 2. Gallery -->
+            <div
+              id="app-gallery"
+              class="absolute inset-0 bg-black flex flex-col translate-x-full transition-transform duration-300 z-10"
+            >
+              <div
+                class="pt-12 pb-2 px-4 flex justify-between items-center border-b border-white/20 bg-zinc-900/90 backdrop-blur z-20 absolute top-0 w-full"
+              >
+                <button onclick="closeApp('gallery')" class="p-1">
+                  <i
+                    class="ph-bold ph-caret-left text-xl text-blue-400"
+                  ></i></button
+                ><span class="font-bold text-sm">Albums</span
+                ><i class="ph-bold ph-dots-three text-blue-400 text-xl"></i>
+              </div>
+              <div class="flex-1 overflow-y-auto pt-24 pb-4 px-1 no-scrollbar">
+                <h3 class="font-bold text-xl px-2 mb-3">Our Memories</h3>
+                <div
+                  class="grid grid-cols-3 gap-[2px]"
+                  id="phone-gallery-grid"
+                ></div>
+              </div>
+            </div>
+            <!-- 3. Music -->
+            <div
+              id="app-music"
+              class="absolute inset-0 bg-gradient-to-b from-gray-800 to-black flex flex-col translate-x-full transition-transform duration-300 z-10"
+            >
+              <div class="pt-12 pb-2 px-4 flex justify-between items-center">
+                <button onclick="closeApp('music')" class="p-1">
+                  <i class="ph-bold ph-caret-down text-xl"></i></button
+                ><span
+                  class="text-[10px] font-bold tracking-widest text-white/50"
+                  >PLAYING NOW</span
+                ><i class="ph-bold ph-dots-three text-xl"></i>
+              </div>
+              <div class="flex-1 p-6 flex flex-col items-center justify-center">
+                <img
+                  src="assets/images/spotify-album.jpg"
+                  alt="Album"
+                  class="w-full aspect-square rounded-xl shadow-2xl mb-8 object-cover bg-zinc-800"
+                />
+                <div class="w-full flex justify-between items-end mb-6">
+                  <div>
+                    <h3 class="text-xl font-bold">Missing My Buchua</h3>
+                    <p class="text-sm text-white/60">Budhua's Mix</p>
+                  </div>
+                  <i class="ph-fill ph-heart text-spotify text-2xl"></i>
+                </div>
+                <div class="w-full h-1 bg-white/20 rounded-full mb-2">
+                  <div class="w-1/3 h-full bg-white rounded-full relative">
+                    <div
+                      class="absolute right-0 top-1/2 -translate-y-1/2 w-3 h-3 bg-white rounded-full"
+                    ></div>
+                  </div>
+                </div>
+                <div
+                  class="w-full flex justify-between text-[10px] text-white/50 mb-8"
+                >
+                  <span>1:43</span><span>4:12</span>
+                </div>
+                <div class="w-full flex justify-between items-center px-2">
+                  <i class="ph-bold ph-shuffle text-white/60 text-xl"></i
+                  ><i class="ph-fill ph-skip-back text-3xl"></i
+                  ><button
+                    id="spotify-play-btn"
+                    class="w-16 h-16 bg-spotify rounded-full flex items-center justify-center text-black hover:scale-105 transition"
+                  >
+                    <i class="ph-fill ph-play text-2xl"></i></button
+                  ><i class="ph-fill ph-skip-forward text-3xl"></i
+                  ><i class="ph-bold ph-repeat text-white/60 text-xl"></i>
+                </div>
+              </div>
+            </div>
+            <!-- 4. Calendar -->
+            <div
+              id="app-calendar"
+              class="absolute inset-0 bg-white text-black flex flex-col translate-x-full transition-transform duration-300 z-10"
+            >
+              <div
+                class="pt-12 pb-2 px-4 flex justify-between items-center border-b border-black/10"
+              >
+                <button onclick="closeApp('calendar')" class="p-1">
+                  <i
+                    class="ph-bold ph-caret-left text-xl text-red-500"
+                  ></i></button
+                ><span class="font-bold">2026</span><span></span>
+              </div>
+              <div class="flex-1 p-4 overflow-y-auto no-scrollbar">
+                <h2 class="text-3xl font-bold text-red-500 mb-6 mt-4">June</h2>
+                <div
+                  class="w-full text-left p-4 bg-red-50 rounded-2xl border border-red-100 shadow-sm mb-4"
+                >
+                  <div class="flex items-center gap-4">
+                    <div
+                      class="w-12 h-12 bg-red-100 text-red-600 rounded-xl flex flex-col items-center justify-center font-bold"
+                    >
+                      <span class="text-[10px] uppercase">Sat</span
+                      ><span>28</span>
+                    </div>
+                    <div>
+                      <h3 class="font-bold text-gray-800">
+                        1st Anniversary ❤️
+                      </h3>
+                      <p class="text-xs text-gray-500">All day • Forever</p>
+                    </div>
+                  </div>
+                </div>
+                <div
+                  class="w-full text-left p-4 bg-gray-50 rounded-2xl border border-gray-100 shadow-sm"
+                >
+                  <div class="flex items-center gap-4">
+                    <div
+                      class="w-12 h-12 bg-gray-200 text-gray-600 rounded-xl flex flex-col items-center justify-center font-bold"
+                    >
+                      <span class="text-[10px] uppercase">Tue</span
+                      ><span>05</span>
+                    </div>
+                    <div>
+                      <h3 class="font-bold text-gray-800">
+                        First Met (Snapchat)
+                      </h3>
+                      <p class="text-xs text-gray-500">May 2025</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= FULL HINGLISH LOVE LETTER (HANDWRITTEN) ================= -->
+      <section
+        class="py-20 px-4 max-w-3xl mx-auto text-center opacity-0 gsap-scroll z-20 relative"
+      >
+        <h2 class="font-heading text-4xl mb-4 text-rosegold">
+          Secret Love Letter
+        </h2>
+        <p class="text-sm text-white/50 mb-12">
+          Tap the envelope to open my heart. (Scroll inside the letter to read)
+        </p>
+
+        <div
+          class="envelope"
+          id="main-envelope"
+          onclick="this.classList.toggle('open')"
+        >
+          <div class="letter-paper flex flex-col text-left no-scrollbar">
+            <p class="mb-4 text-2xl sm:text-3xl font-bold text-gray-900">
+              To My Amar Sona, Meri Buchua ❤️
+            </p>
+            <p class="mb-4 font-bold text-red-700 text-xl">
+              Happy 1st Anniversary, Meri Jaan.
+            </p>
+            <p class="mb-2 text-gray-800">
+              Sach bolu na... mujhe nahi pata ye letter kahan se shuru karun.
+              Kyunki jitna main likhne ki koshish karta hoon, utna hi lagta hai
+              ki mere paas words kam pad jaate hain.
+            </p>
+            <p class="mb-2 text-gray-800">
+              Aaj humari relationship ko ek saal ho gaya. Ek saal... 365 din...
+              8760 ghante... 525600 minutes... Aur un sab moments ka hisaab
+              shayad koi calculator kabhi nahi laga sakta jo humne saath me
+              jeeye hain.
+            </p>
+            <p class="mb-2 text-gray-800">
+              <strong>5 May 2025...</strong> Shayad us din mujhe bilkul bhi
+              andaza nahi tha ki Snapchat par mili ek ladki meri poori duniya
+              ban jayegi. Us waqt tum sirf ek naam thi. Phir ek dost bani. Phir
+              aadat bani. Aur dheere dheere... Meri zindagi ka sabse khoobsurat
+              hissa ban gayi.
+            </p>
+            <p class="mb-2 text-gray-800">
+              <strong>28 June 2025...</strong> Wo din jab hum officially ek
+              dusre ke ho gaye. Aur tab se lekar aaj tak... Har subah me tum ho.
+              Har raat me tum ho. Har dua me tum ho. Har sapne me tum ho.
+            </p>
+            <p class="mb-2 text-gray-800">
+              Ek saal me humne sirf hasi hi nahi dekhi. Humne misunderstandings
+              bhi dekhi. Ladai bhi hui. Kabhi baat band hui. Kabhi gussa hua.
+              Kabhi rona bhi aaya. Kabhi laga shayad sab khatam ho jayega. Lekin
+              pata hai sabse khoobsurat baat kya thi? Har baar hum laut aaye...
+              Ek dusre ke paas. Aur shayad isi ka naam pyaar hota hai.
+            </p>
+            <p class="mb-2 text-gray-800">
+              Mujhe tumhari har baat yaad hai. Tumhara "hmm..." Tumhara gussa.
+              Tumhara possessive hona. Tumhara care karna. Tumhara "khana
+              khaya?" Tumhara "so jao." Tumhara "dhyan rakhna." Aur wo saare
+              chhote chhote moments... Jo shayad duniya ke liye kuch bhi nahi
+              honge... Lekin mere liye poori duniya hain.
+            </p>
+            <p class="mb-2 text-gray-800">
+              Mujhe yaad hai jab tumhari tabiyat kharab hoti thi. Pet dard hota
+              tha. Tum theek se bol bhi nahi paati thi. Main bas itna chahta tha
+              ki kaash us dard ka aadha hissa mujhe mil jaye. Main kuch kar nahi
+              pata tha... Bas dua karta tha ki meri Buchua jaldi theek ho jaye.
+              Aur jab tum thoda sa bhi bolti thi... "Main theek hoon..." Tab
+              lagta tha meri duniya phir se normal ho gayi.
+            </p>
+            <p class="mb-2 text-gray-800">
+              Tum jaanti ho? 11:11 mere liye sirf ek time nahi raha. Wo ek
+              ritual ban gaya. Har 11:11 pe meri dua sirf ek hi hoti thi...
+              "Meri Buchua hamesha khush rahe." Shayad Bhagwan ne meri har wish
+              nahi suni hogi... Lekin ek wish zaroor sun li... Aur wo thi...
+              "Tum."
+            </p>
+            <p class="mb-2 text-gray-800">
+              Long distance kabhi aasaan nahi hota. Kabhi sirf screen ko dekh
+              kar hi dil bhar aata hai. Kabhi call khatam hone ke baad room
+              bahut khaali lagta hai. Kabhi bas ek hug ki zarurat hoti hai...
+              Aur sirf phone hi haath me hota hai. Lekin itni door hokar bhi...
+              Tum kabhi mujhse door nahi rahi. Tum mere har din ka hissa bani
+              rahi.
+            </p>
+            <p class="mb-2 text-gray-800">
+              Main jab kuch achha karta hoon... Sabse pehle tumhe batana chahta
+              hoon. Main jab udaas hota hoon... Sabse pehle tumhari yaad aati
+              hai. Main jab future imagine karta hoon... Usme bhi tum hi hoti
+              ho.
+            </p>
+            <p class="mb-2 mt-4 font-bold text-2xl text-gray-900">
+              Buchua... Thank you.
+            </p>
+            <p class="mb-2 text-gray-800">
+              Thank you meri har stupidity ko tolerate karne ke liye. Thank you
+              meri overthinking sunne ke liye. Thank you mere sapno par bharosa
+              karne ke liye. Thank you har baar mujhe samajhne ki koshish karne
+              ke liye. Thank you meri life me aane ke liye.
+            </p>
+            <p class="mb-2 text-gray-800">
+              Main perfect nahi hoon. Kabhi kabhi gussa karta hoon. Kabhi zyada
+              soch leta hoon. Kabhi galtiyan bhi karta hoon. Aur shayad future
+              me bhi karunga. Lekin ek cheez kabhi nahi badlegi... Main har baar
+              tumhe hi choose karunga. Aaj. Kal. Aur jitne bhi kal aayenge.
+            </p>
+            <p class="mb-2 text-gray-800">
+              Main promise nahi karta ki hum kabhi ladenge nahi. Main promise
+              nahi karta ki humare beech kabhi problems nahi aayengi. Main bas
+              itna promise karta hoon... Har problem ke baad... Main phir
+              tumhara hi haath pakadunga. Kyunki meri destination kabhi koi
+              jagah nahi thi. Meri destination... Tum ho.
+            </p>
+            <p class="mb-2 text-gray-800">
+              Ek din... Hum ye long distance bhi jeet lenge. Ek din... Video
+              call ki jagah tum saamne hogi. Good Night text ki jagah... Main
+              tumhe khud good night bolunga. Phone ke through hug nahi... Sach
+              wala hug dunga. Aur us din shayad hum dono muskura kar bolenge...
+              "Yaad hai... ek time tha jab hum itni door rehte the." Aur phir
+              hum dono hans padenge.
+            </p>
+            <p class="mb-2 text-gray-800">
+              Aaj is first anniversary par... Main tumhe koi mehenga gift nahi
+              de paaya. Na koi bada surprise. Na koi expensive cheez. Lekin jo
+              bhi diya hai... Dil se diya hai. Ye website... Ye letters... Ye
+              memories... Ye sab sirf isliye... Taaki jab bhi tum kabhi akeli
+              mehsoos karo... Tumhe yaad rahe... Ki duniya ke kisi kone me ek
+              pagal ladka hai... Jo tumhe har din... Kal se zyada pyaar karta
+              hai. Aur har naye din... Aur zyada karega.
+            </p>
+            <p class="mb-4 mt-4 text-xl font-bold text-gray-900">
+              Happy First Anniversary...<br />Meri Buchua. Meri Sona. Meri Jaan.
+              Meri Khushi. Meri Safe Place. Aur meri zindagi ka sabse khoobsurat
+              faisla.
+            </p>
+            <p class="mb-4 text-2xl text-red-800 font-bold">
+              365 days completed... Infinity to go. ❤️♾️
+            </p>
+            <p class="mb-2 font-bold text-2xl text-gray-900">
+              I Love You So Much, Buchua.
+            </p>
+            <p class="text-right mt-6 mb-8 font-bold text-3xl text-red-800">
+              - Forever Yours,<br />Budhua ❤️
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 100 REASONS -->
+      <section
+        class="py-20 bg-rosegold/10 border-y border-rosegold/20 opacity-0 gsap-scroll overflow-hidden"
+      >
+        <div class="max-w-6xl mx-auto px-4">
+          <h2 class="font-heading text-3xl mb-8 text-center">
+            Reasons Why I Love You
+          </h2>
+          <div
+            class="flex overflow-x-auto gap-4 pb-8 pt-4 px-4 no-scrollbar"
+            id="reasons-container"
+          ></div>
+          <p class="text-center text-xs text-white/50 mt-2">
+            (Swipe horizontally. Tap cards to flip)
+          </p>
+        </div>
+      </section>
+
+      <!-- VOICE TIMELINE -->
+      <section class="py-20 px-4 max-w-3xl mx-auto opacity-0 gsap-scroll">
+        <h2 class="font-heading text-4xl text-center mb-12">Voice Memories</h2>
+        <div class="space-y-4" id="voice-timeline"></div>
+      </section>
+
+      <!-- SCRAPBOOK GALLERY -->
+      <section class="py-20 px-4 max-w-6xl mx-auto opacity-0 gsap-scroll">
+        <h2 class="font-heading text-4xl text-center mb-10 text-white">
+          The Scrapbook
+        </h2>
+        <div
+          class="columns-2 md:columns-3 lg:columns-4 gap-4 space-y-4"
+          id="masonry-gallery"
+        ></div>
+      </section>
+
+      <!-- POLAROID WALL -->
+      <section
+        class="py-20 overflow-hidden relative min-h-[600px] opacity-0 gsap-scroll border-y border-white/5"
+      >
+        <h2 class="font-heading text-4xl text-center mb-4 relative z-10">
+          Polaroid Wall
+        </h2>
+        <p class="text-center text-sm text-white/50 mb-10 relative z-10">
+          Drag them around. Tap to reveal hidden messages.
+        </p>
+        <div
+          id="polaroid-container"
+          class="relative w-full h-[500px] max-w-4xl mx-auto"
+        ></div>
+      </section>
+
+      <!-- MAP & BUCKET LIST -->
+      <section class="py-20 px-4 max-w-5xl mx-auto opacity-0 gsap-scroll">
+        <div class="grid md:grid-cols-2 gap-8">
+          <div
+            class="glass-panel rounded-3xl p-6 relative h-80 overflow-hidden group cursor-pointer border border-white/10"
+          >
+            <img
+              src="assets/images/map-bg.jpg"
+              alt="Map"
+              class="absolute inset-0 w-full h-full object-cover opacity-40 group-hover:scale-105 transition duration-700 bg-zinc-800"
+            />
+            <div class="absolute inset-0 bg-black/40"></div>
+            <div class="relative z-10">
+              <h3 class="font-heading text-2xl mb-2 flex items-center gap-2">
+                <i class="ph-fill ph-map-pin text-rosegold"></i> Love Map
+              </h3>
+              <p class="text-sm text-white/80">
+                Every place we've been, and everywhere we'll go.
+              </p>
+            </div>
+            <div
+              class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 animate-bounce"
+            >
+              <i
+                class="ph-fill ph-map-pin text-5xl text-netflix drop-shadow-lg"
+              ></i>
+            </div>
+          </div>
+          <div
+            class="glass-panel p-6 rounded-3xl flex flex-col justify-between h-80"
+          >
+            <div>
+              <h3
+                class="font-heading text-2xl text-rosegold mb-4 flex items-center gap-2"
+              >
+                <i class="ph-fill ph-list-heart"></i> Couple Bucket List
+              </h3>
+              <div
+                class="space-y-3 max-h-[160px] overflow-y-auto no-scrollbar pr-2"
+                id="bucket-list"
+              ></div>
+            </div>
+            <div
+              class="mt-4 w-full bg-white/10 h-2 rounded-full overflow-hidden"
+            >
+              <div
+                id="bucket-progress"
+                class="h-full bg-rosegold w-0 transition-all duration-500"
+              ></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- HEART GARDEN FIXED -->
+      <section
+        class="py-20 px-4 max-w-4xl mx-auto text-center opacity-0 gsap-scroll"
+      >
+        <h2 class="font-heading text-4xl mb-4">Our Heart Garden</h2>
+        <p class="text-sm text-white/50 mb-8">
+          Tap the grass to plant our love.
+        </p>
+        <div
+          class="w-full h-80 glass-panel rounded-3xl relative overflow-hidden cursor-crosshair border-b-4 border-green-900/50"
+          id="garden-area"
+        >
+          <svg
+            class="absolute bottom-0 left-1/2 -translate-x-1/2 w-48 h-64 animate-sway origin-bottom z-10"
+            viewBox="0 0 100 100"
+            preserveAspectRatio="none"
+          >
+            <path
+              d="M45 100 Q 50 60 55 30 Q 50 15 45 30 Q 40 60 45 100"
+              fill="#3E2723"
+            />
+            <circle cx="55" cy="30" r="25" fill="rgba(183, 110, 121, 0.8)" />
+            <circle cx="40" cy="40" r="20" fill="rgba(255, 182, 193, 0.8)" />
+            <circle cx="65" cy="45" r="18" fill="rgba(183, 110, 121, 0.9)" />
+          </svg>
+          <div
+            class="absolute top-4 right-4 bg-black/50 px-3 py-1 rounded-full text-xs font-bold border border-white/20 z-20"
+          >
+            Flowers: <span id="flower-count">0</span>/100
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 4 FULLY FUNCTIONAL ARCADE GAMES ================= -->
+      <section
+        class="py-20 px-4 max-w-4xl mx-auto opacity-0 gsap-scroll text-center border-t border-rosegold/20"
+      >
+        <h2 class="font-heading text-4xl mb-4">Buchua's Arcade</h2>
+        <p class="text-sm text-white/50 mb-10">
+          Play to unlock surprises. All games are 100% UNLOCKED!
+        </p>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+          <div
+            class="glass-card p-4 rounded-2xl cursor-pointer hover:bg-rosegold/20 transition group border border-rosegold/50"
+            onclick="openGame('memory')"
+          >
+            <i
+              class="ph-fill ph-cards text-4xl text-softpink mb-3 group-hover:scale-110 transition"
+            ></i>
+            <h4 class="font-bold text-sm">Memory Match</h4>
+          </div>
+          <div
+            class="glass-card p-4 rounded-2xl cursor-pointer hover:bg-rosegold/20 transition group border border-rosegold/50"
+            onclick="openGame('quiz')"
+          >
+            <i
+              class="ph-fill ph-question text-4xl text-blue-300 mb-3 group-hover:scale-110 transition"
+            ></i>
+            <h4 class="font-bold text-sm">Love Quiz</h4>
+          </div>
+          <div
+            class="glass-card p-4 rounded-2xl cursor-pointer hover:bg-rosegold/20 transition group border border-rosegold/50"
+            onclick="openGame('catch')"
+          >
+            <i
+              class="ph-fill ph-heart text-4xl text-red-500 mb-3 group-hover:scale-110 transition"
+            ></i>
+            <h4 class="font-bold text-sm">Catch Hearts</h4>
+          </div>
+          <div
+            class="glass-card p-4 rounded-2xl cursor-pointer hover:bg-rosegold/20 transition group border border-rosegold/50"
+            onclick="openGame('wheel')"
+          >
+            <i
+              class="ph-fill ph-spinner-gap text-4xl text-yellow-400 mb-3 group-hover:rotate-180 transition duration-700"
+            ></i>
+            <h4 class="font-bold text-sm">Love Wheel</h4>
+          </div>
+        </div>
+      </section>
+
+      <!-- Game Modals -->
+      <div
+        id="modal-memory"
+        class="fixed inset-0 bg-black/95 z-[100] hidden flex-col items-center justify-center p-4 backdrop-blur-md"
+      >
+        <button
+          onclick="closeGame('memory')"
+          class="absolute top-6 right-6 text-3xl p-2"
+        >
+          <i class="ph-bold ph-x"></i>
+        </button>
+        <h2 class="font-heading text-3xl text-rosegold mb-6">Memory Match</h2>
+        <div
+          class="grid grid-cols-4 gap-2 md:gap-4 max-w-sm w-full"
+          id="memory-board"
+        ></div>
+        <p
+          id="memory-msg"
+          class="mt-8 text-xl font-bold text-softpink hidden animate-bounce"
+        >
+          You Win! Infinite Kisses Unlocked! 😘
+        </p>
+      </div>
+
+      <div
+        id="modal-quiz"
+        class="fixed inset-0 bg-black/95 z-[100] hidden flex-col items-center justify-center p-4 backdrop-blur-md"
+      >
+        <button
+          onclick="closeGame('quiz')"
+          class="absolute top-6 right-6 text-3xl p-2"
+        >
+          <i class="ph-bold ph-x"></i>
+        </button>
+        <div
+          class="glass-panel p-6 sm:p-8 rounded-3xl max-w-md w-full text-center"
+        >
+          <h2 class="font-heading text-3xl text-rosegold mb-2">
+            The Love Quiz
+          </h2>
+          <p class="text-sm text-white/50 mb-6" id="quiz-progress">
+            Question 1 of 23
+          </p>
+          <h3 class="text-xl font-bold mb-6" id="quiz-question">Loading...</h3>
+          <div class="space-y-3" id="quiz-options"></div>
+          <p id="quiz-msg" class="mt-6 text-lg font-bold text-green-400 hidden">
+            Correct! ❤️
+          </p>
+        </div>
+      </div>
+
+      <div
+        id="modal-catch"
+        class="fixed inset-0 bg-black/95 z-[100] hidden flex-col items-center justify-center p-4 backdrop-blur-md touch-none"
+      >
+        <button
+          onclick="closeGame('catch')"
+          class="absolute top-6 right-6 text-3xl p-2 z-50"
+        >
+          <i class="ph-bold ph-x"></i>
+        </button>
+        <h2 class="font-heading text-2xl text-rosegold absolute top-12">
+          Catch 10 Hearts! <br />
+          Score: <span id="catch-score">0</span>
+        </h2>
+        <canvas
+          id="catch-canvas"
+          class="w-full h-full max-w-md bg-white/5 rounded-2xl border border-white/10 mt-24 mb-10 relative"
+        ></canvas>
+        <p class="text-xs text-white/50 absolute bottom-4 pointer-events-none">
+          Drag the white bar basket to catch hearts!
+        </p>
+        <div
+          id="catch-win"
+          class="absolute inset-0 bg-black/90 hidden flex-col items-center justify-center z-50"
+        >
+          <h2 class="text-4xl text-softpink font-bold animate-bounce mb-6">
+            You Win! 🎉
+          </h2>
+          <button
+            onclick="closeGame('catch')"
+            class="bg-rosegold px-8 py-3 rounded-full font-bold shadow-lg"
+          >
+            Awesome
+          </button>
+        </div>
+      </div>
+
+      <div
+        id="modal-wheel"
+        class="fixed inset-0 bg-black/95 z-[100] hidden flex-col items-center justify-center p-4 backdrop-blur-md"
+      >
+        <button
+          onclick="closeGame('wheel')"
+          class="absolute top-6 right-6 text-3xl p-2 z-50"
+        >
+          <i class="ph-bold ph-x"></i>
+        </button>
+        <h2 class="font-heading text-3xl text-rosegold mb-10">
+          Spin The Love Wheel
+        </h2>
+        <div class="relative">
+          <div class="wheel-pointer"></div>
+          <div class="wheel-container" id="spin-wheel">
+            <div
+              class="wheel-slice"
+              style="
+                background: #b76e79;
+                transform: rotate(0deg);
+                clip-path: polygon(0 0, 100% 0, 100% 100%, 0 0);
+              "
+            >
+              Give a Kiss
+            </div>
+            <div
+              class="wheel-slice"
+              style="
+                background: #ffb6c1;
+                transform: rotate(60deg);
+                clip-path: polygon(0 0, 100% 0, 100% 100%, 0 0);
+              "
+            >
+              Romantic Hug
+            </div>
+            <div
+              class="wheel-slice"
+              style="
+                background: #e52d27;
+                transform: rotate(120deg);
+                clip-path: polygon(0 0, 100% 0, 100% 100%, 0 0);
+              "
+            >
+              Movie Night
+            </div>
+            <div
+              class="wheel-slice"
+              style="
+                background: #8e2de2;
+                transform: rotate(180deg);
+                clip-path: polygon(0 0, 100% 0, 100% 100%, 0 0);
+              "
+            >
+              Massage
+            </div>
+            <div
+              class="wheel-slice"
+              style="
+                background: #1db954;
+                transform: rotate(240deg);
+                clip-path: polygon(0 0, 100% 0, 100% 100%, 0 0);
+              "
+            >
+              Cuddles
+            </div>
+            <div
+              class="wheel-slice"
+              style="
+                background: #f2c94c;
+                transform: rotate(300deg);
+                clip-path: polygon(0 0, 100% 0, 100% 100%, 0 0);
+                color: black;
+              "
+            >
+              Ice Cream
+            </div>
+          </div>
+        </div>
+        <button
+          onclick="spinLoveWheel()"
+          class="mt-12 bg-rosegold px-10 py-4 rounded-full font-bold text-xl shadow-[0_0_20px_rgba(183,110,121,0.6)] hover:scale-105 transition"
+        >
+          Spin Now
+        </button>
+        <p
+          id="wheel-result"
+          class="mt-8 text-3xl font-handwriting text-white hidden animate-pulse"
+        ></p>
+      </div>
+
+      <!-- ================= UPGRADED SECRET VAULT ================= -->
+      <section
+        class="py-20 px-4 max-w-5xl mx-auto opacity-0 gsap-scroll grid md:grid-cols-2 gap-8 items-start"
+      >
+        <div
+          class="glass-card p-6 sm:p-8 rounded-3xl border-rosegold/50 text-center relative transition-all duration-700 w-full"
+          id="vault-card"
+        >
+          <i
+            class="ph-fill ph-lock-key text-4xl text-rosegold mb-4"
+            id="vault-icon"
+          ></i>
+          <h3 class="font-heading text-2xl mb-2 text-white">Secret Vault</h3>
+          <p class="text-xs text-white/60 mb-6">
+            Enter the magic words to unlock our deepest secrets.
+          </p>
+
+          <div id="vault-login">
+            <input
+              type="password"
+              id="secret-input"
+              placeholder="Password..."
+              class="w-full bg-black/50 border border-white/20 rounded-xl px-4 py-3 text-center text-white outline-none focus:border-rosegold transition mb-4"
+            />
+            <button
+              id="secret-btn"
+              class="w-full bg-rosegold text-white font-bold py-3 rounded-xl hover:bg-rosegold/80 transition shadow-[0_0_15px_rgba(183,110,121,0.4)]"
+            >
+              Unlock
+            </button>
+            <p id="secret-error" class="text-netflix text-xs mt-3 hidden">
+              Incorrect. Hint: Amar S...
+            </p>
+          </div>
+
+          <div
+            id="secret-content"
+            class="hidden mt-4 text-left animate-fade-in flex-col gap-6"
+          >
+            <div
+              class="p-5 bg-white/5 rounded-2xl border border-white/10 shadow-inner"
+            >
+              <h4 class="text-rosegold font-bold mb-3 flex items-center gap-2">
+                <i class="ph-fill ph-heart"></i> Top Secret Confession
+              </h4>
+              <p class="font-handwriting text-2xl text-softpink leading-snug">
+                I can't wait to marry you someday. Ye vault hamara chhota sa
+                private space hai jo sirf tumhare liye hai. I love you! ❤️💍
+              </p>
+            </div>
+            <div>
+              <h4
+                class="text-xs uppercase tracking-widest text-white/50 mb-3 font-bold"
+              >
+                Private Hidden Gallery
+              </h4>
+              <div class="grid grid-cols-2 gap-3" id="vault-gallery"></div>
+            </div>
+            <button
+              onclick="lockVault()"
+              class="w-full py-3 bg-white/10 rounded-xl text-sm hover:bg-white/20 transition mt-2 border border-white/20 font-bold"
+            >
+              Lock Vault Securely
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-4" id="capsules-container"></div>
+      </section>
+
+      <!-- ================= PREMIUM DIGITAL GIFT BOXES & CERTIFICATE ================= -->
+      <section
+        class="py-20 px-4 max-w-3xl mx-auto text-center opacity-0 gsap-scroll border-t border-white/10"
+      >
+        <h2 class="font-heading text-4xl mb-12">Your Premium Gifts</h2>
+        <div
+          class="flex justify-center gap-6 sm:gap-12 mb-16"
+          id="gift-boxes-container"
+        >
+          <div
+            class="premium-gift box-red"
+            onclick="openPremiumGift('memory_card')"
+          >
+            <div class="pg-base"></div>
+            <div class="pg-lid"><div class="pg-bow"></div></div>
+            <div class="pg-glow"></div>
+          </div>
+          <div
+            class="premium-gift box-purple"
+            onclick="openPremiumGift('special_video')"
+          >
+            <div class="pg-base"></div>
+            <div class="pg-lid"><div class="pg-bow"></div></div>
+            <div class="pg-glow"></div>
+          </div>
+        </div>
+        <button
+          onclick="showCertificate()"
+          class="bg-gradient-to-r from-yellow-600 to-yellow-400 text-black font-bold py-4 px-8 rounded-full shadow-[0_0_20px_rgba(255,215,0,0.4)] hover:scale-105 transition duration-300 w-full sm:w-auto"
+        >
+          View Anniversary Certificate 📜
+        </button>
+      </section>
+
+      <!-- Premium Gift Reveal Modal -->
+      <div
+        id="premium-gift-modal"
+        class="fixed inset-0 bg-black/95 z-[200] hidden flex-col items-center justify-center p-4 backdrop-blur-lg"
+      >
+        <button
+          onclick="
+            document
+              .getElementById('premium-gift-modal')
+              .classList.add('hidden')
+          "
+          class="absolute top-6 right-6 text-3xl text-white hover:text-rosegold z-50 p-2"
+        >
+          <i class="ph-bold ph-x"></i>
+        </button>
+        <div
+          id="gift-content-area"
+          class="max-w-md w-full animate-fade-in flex flex-col items-center text-center"
+        ></div>
+      </div>
+
+      <!-- Certificate Data -->
+      <div
+        id="cert-modal"
+        class="fixed inset-0 bg-black/95 z-[200] hidden flex-col items-center justify-center p-4 backdrop-blur-md"
+      >
+        <button
+          onclick="
+            document.getElementById('cert-modal').classList.add('hidden')
+          "
+          class="absolute top-6 right-6 text-3xl text-white hover:text-rosegold p-2"
+        >
+          <i class="ph-bold ph-x"></i>
+        </button>
+        <div
+          id="certificate-container"
+          class="w-full max-w-2xl aspect-[1.414] p-8 md:p-12 text-center flex flex-col justify-center items-center shadow-[0_0_50px_rgba(212,175,55,0.4)] bg-white relative"
+        >
+          <h1
+            class="text-3xl md:text-5xl font-bold text-yellow-600 mb-2 font-heading border-b-2 border-yellow-600 pb-4 inline-block"
+          >
+            Certificate of Infinite Love
+          </h1>
+          <p class="text-sm md:text-base mt-6 italic text-gray-700">
+            This certifies that
+          </p>
+          <h2
+            class="text-4xl md:text-6xl font-handwriting text-purple-800 my-4"
+          >
+            Budhua & Buchua
+          </h2>
+          <p class="text-sm md:text-base italic text-gray-700 px-4 md:px-12">
+            Have successfully completed 365 Days of arguments, cuddles, smiles,
+            and an unbreakable bond.
+          </p>
+          <div class="mt-8 flex justify-between w-full px-4 sm:px-8 items-end">
+            <div
+              class="border-t border-black text-xs pt-1 w-20 sm:w-24 text-gray-800"
+            >
+              Date: 28 June 2026
+            </div>
+            <div
+              class="w-12 h-12 sm:w-16 sm:h-16 bg-red-600 rounded-full flex items-center justify-center text-white text-[10px] sm:text-xs font-bold border-2 border-yellow-500 shadow-md transform rotate-12"
+            >
+              SEAL
+            </div>
+            <div
+              class="border-t border-black text-xs pt-1 w-20 sm:w-24 font-handwriting text-lg leading-3 text-gray-800"
+            >
+              Budhua ❤️
+            </div>
+          </div>
+        </div>
+        <button
+          onclick="downloadPDF()"
+          class="mt-8 bg-white text-black px-8 py-3 rounded-full font-bold shadow-lg hover:bg-gray-200 transition"
+        >
+          Download as PDF
+        </button>
+      </div>
+
+      <!-- GRAND FINALE -->
+      <section class="py-32 px-4 text-center border-t border-white/5">
+        <button
+          id="finale-btn"
+          class="relative group px-10 py-5 sm:px-12 sm:py-6 rounded-full overflow-hidden bg-white/5 border border-rosegold text-rosegold font-bold text-xl sm:text-2xl hover:text-white transition duration-300 shadow-[0_0_30px_rgba(183,110,121,0.2)]"
+        >
+          <span class="relative z-10">The Grand Finale ✨</span>
+          <div
+            class="absolute inset-0 bg-rosegold scale-x-0 group-hover:scale-x-100 origin-left transition-transform duration-500 ease-out z-0"
+          ></div>
+        </button>
+      </section>
+    </main>
+
+    <!-- AI CHATBOT -->
+    <div class="fixed bottom-6 right-6 z-50 flex flex-col items-end">
+      <div
+        id="ai-chat-window"
+        class="hidden bg-[#1a1a1a] w-[300px] md:w-[350px] rounded-2xl shadow-2xl border border-white/10 overflow-hidden mb-4 transform origin-bottom-right transition-transform scale-0"
+      >
+        <div
+          class="bg-gradient-to-r from-rosegold to-purple-800 p-3 flex items-center gap-3"
+        >
+          <div
+            class="w-10 h-10 rounded-full bg-white flex items-center justify-center text-xl shadow-lg border-2 border-white/50"
+          >
+            🤖
+          </div>
+          <div>
+            <h3 class="font-bold text-sm leading-tight text-white">
+              Budhua Bot
+            </h3>
+            <p class="text-[10px] text-white/80">Powered by Budhua's Heart</p>
+          </div>
+        </div>
+        <div
+          class="p-4 h-64 overflow-y-auto space-y-3 text-sm flex flex-col no-scrollbar"
+          id="ai-messages"
+        >
+          <div
+            class="bg-white/10 p-3 rounded-xl rounded-tl-none self-start max-w-[85%] text-white"
+          >
+            Hi Buchua! Ask me anything about how much Budhua loves you. Or type
+            'secret' 😉
+          </div>
+        </div>
+        <div class="p-2 bg-black/60 border-t border-white/10 flex gap-2">
+          <input
+            type="text"
+            id="ai-input"
+            placeholder="Type a message..."
+            class="flex-1 bg-white/5 rounded-full px-4 py-2 text-sm text-white outline-none border border-white/10 focus:border-rosegold transition"
+          /><button
+            id="ai-send"
+            class="w-10 h-10 bg-rosegold rounded-full flex items-center justify-center text-white hover:bg-softpink transition"
+          >
+            <i class="ph-fill ph-paper-plane-right"></i>
+          </button>
+        </div>
+      </div>
+      <button
+        id="ai-toggle"
+        class="w-14 h-14 bg-rosegold rounded-full flex items-center justify-center shadow-[0_0_20px_#B76E79] hover:scale-110 transition relative"
+      >
+        <i class="ph-fill ph-chat-teardrop-heart text-2xl text-white"></i
+        ><span
+          class="absolute top-0 right-0 w-3 h-3 bg-red-500 rounded-full border-2 border-[#050505] animate-pulse"
+        ></span>
+      </button>
+    </div>
+
+    <div
+      id="finale-overlay"
+      class="fixed inset-0 bg-black z-[9999] hidden flex-col items-center justify-center px-4 text-center"
+    >
+      <div
+        id="typewriter-text"
+        class="font-heading text-3xl md:text-5xl text-white leading-loose min-h-[200px]"
+      ></div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+    <script>
+      // Update Local Paths
+      const DB = {
+        images: [
+          "assets/images/gallery1.png",
+          "assets/images/gallery2.jpg",
+          "assets/images/gallery3.jpg",
+          "assets/images/gallery4.jpg",
+          "assets/images/gallery5.jpg",
+          "assets/images/gallery6.jpg",
+          "assets/images/gallery7.jpg",
+          "assets/images/gallery8.jpg",
+          "assets/images/gallery9.jpg",
+          "assets/images/gallery10.jpg",
+          "assets/images/gallery11.jpg",
+          "assets/images/gallery12.jpg",
+        ],
+        videos: [
+          "assets/videos/video1.mp4",
+          "assets/videos/video2.mp4",
+          "assets/videos/video3.mp4",
+          "assets/videos/video4.mp4",
+        ],
+        timeline: [
+          { d: "5 May 2025", t: "The First Hi", icon: "👻" },
+          { d: "28 Jun 2025", t: "Official Day", icon: "❤️" },
+          { d: "Always", t: "Endless Love", icon: "♾️" },
+        ],
+        memories: [
+          {
+            date: "5 May 2025",
+            title: "The First Hi",
+            desc: "A simple snapchat text that changed my entire world forever.",
+            img: "assets/images/memory1.jpg",
+          },
+          {
+            date: "28 June 2025",
+            title: "Official Day",
+            desc: "The magical day you finally became my Buchua.",
+            img: "assets/images/memory2.jpg",
+          },
+          {
+            date: "Late Nights",
+            title: "Endless Talks",
+            desc: "Falling asleep on call, listening to your breathing.",
+            img: "assets/images/memory3.jpg",
+          },
+        ],
+        chats: [
+          { sender: "me", text: "Hi Buchua ❤️" },
+          { sender: "sona", text: "Hi Budhua 🥰" },
+          { sender: "me", text: "Just wanted to say I love you." },
+          { sender: "sona", text: "I love you moreee! 🥺" },
+          { sender: "me", text: "Not possible. My love is infinite." },
+          { sender: "sona", text: "Awww you are the best!" },
+        ],
+        voices: [
+          {
+            title: "First 'I Love You'",
+            date: "June 2025",
+            duration: "0:12",
+            file: "assets/audio/voice1.mp3",
+          },
+          {
+            title: "Drunk Calling Me",
+            date: "Dec 2025",
+            duration: "1:45",
+            file: "assets/audio/voice2.mp3",
+          },
+          {
+            title: "Anniversary Wish",
+            date: "June 2026",
+            duration: "0:30",
+            file: "assets/audio/voice3.mp3",
+          },
+        ],
+        bucket: [
+          { id: "b1", text: "Late Night Long Drive", done: false },
+          { id: "b2", text: "Matching Outfits", done: false },
+          { id: "b3", text: "Cooking Together", done: false },
+          { id: "b4", text: "Dream Trip to Paris", done: false },
+          { id: "b5", text: "Stargazing all night", done: false },
+          { id: "b6", text: "Building a blanket fort", done: false },
+          { id: "b7", text: "Adopting a pet together", done: false },
+          { id: "b8", text: "Watching the sunrise", done: false },
+          { id: "b9", text: "Rain dance", done: false },
+          { id: "b10", text: "Writing letters to each other", done: false },
+          { id: "b11", text: "Forehead kisses every morning", done: false },
+        ],
+        reasonsAndPromises: [
+          "Your cute smile melts my heart.",
+          "I promise to always make you smile.",
+          "The way you say 'Budhua'.",
+          "I promise to listen to your endless rants.",
+          "Your silly madness.",
+          "I promise to share my food.",
+          "How you care for me.",
+          "I promise to love you forever and always.",
+          "Your beautiful soul.",
+        ],
+        quiz: [
+          {
+            q: "Where did we first meet?",
+            options: ["Instagram", "Snapchat", "College", "Through friends"],
+            ans: 1,
+          },
+          {
+            q: "What is our official Anniversary date?",
+            options: [
+              "5 May 2025",
+              "28 June 2025",
+              "14 Feb 2025",
+              "1 Jan 2025",
+            ],
+            ans: 1,
+          },
+          {
+            q: "Who loves who more?",
+            options: ["Buchua", "Budhua", "Equal", "Infinity"],
+            ans: 3,
+          },
+          {
+            q: "Who apologizes first after a fight?",
+            options: ["Buchua", "Budhua", "No one", "We just forget it"],
+            ans: 1,
+          },
+          {
+            q: "What's my favorite thing about you?",
+            options: ["Your Smile", "Your Eyes", "Everything", "Your Voice"],
+            ans: 2,
+          },
+          {
+            q: "Who is more possessive?",
+            options: ["Buchua", "Budhua", "Both", "None"],
+            ans: 0,
+          },
+          {
+            q: "What's our favorite time?",
+            options: ["11:11", "12:00", "00:00", "09:41"],
+            ans: 0,
+          },
+          {
+            q: "Who says 'I love you' more often?",
+            options: ["Buchua", "Budhua", "It's a tie!", "My bot"],
+            ans: 1,
+          },
+          {
+            q: "Who takes longer to reply?",
+            options: [
+              "Buchua",
+              "Budhua",
+              "Depends on the day",
+              "Network issues",
+            ],
+            ans: 0,
+          },
+          {
+            q: "What makes me smile the most?",
+            options: ["Food", "Money", "Buchua's texts", "Sleep"],
+            ans: 2,
+          },
+          {
+            q: "Our dream destination?",
+            options: ["Paris", "Maldives", "Switzerland", "Anywhere with you"],
+            ans: 3,
+          },
+          {
+            q: "Who is the better cook?",
+            options: ["Buchua", "Budhua", "Swiggy/Zomato", "Both"],
+            ans: 2,
+          },
+          {
+            q: "Who gets jealous faster?",
+            options: ["Buchua", "Budhua", "Both", "Nobody"],
+            ans: 0,
+          },
+          {
+            q: "What is my nickname for you?",
+            options: ["Babu", "Sona", "Buchua", "All of these"],
+            ans: 3,
+          },
+          {
+            q: "Who is more dramatic?",
+            options: ["Buchua", "Budhua", "Netflix", "Both"],
+            ans: 0,
+          },
+          {
+            q: "How long can we talk on call?",
+            options: ["1 Hour", "3 Hours", "Whole Night", "Forever"],
+            ans: 2,
+          },
+          {
+            q: "What is my safe place?",
+            options: ["My Room", "With Friends", "In your arms", "Gaming"],
+            ans: 2,
+          },
+          {
+            q: "Who falls asleep on call first?",
+            options: ["Buchua", "Budhua", "At the same time", "No one"],
+            ans: 0,
+          },
+          {
+            q: "What do we do when we fight?",
+            options: [
+              "Block each other",
+              "Don't talk",
+              "Fix it and come back",
+              "Cry",
+            ],
+            ans: 2,
+          },
+          {
+            q: "Who sends more memes/reels?",
+            options: ["Buchua", "Budhua", "Equal", "Nobody"],
+            ans: 0,
+          },
+          {
+            q: "What is the password to my heart?",
+            options: ["12345", "Amar Sona", "I love you", "Buchua"],
+            ans: 1,
+          },
+          {
+            q: "Who is the bigger foodie?",
+            options: ["Buchua", "Budhua", "Both", "None"],
+            ans: 0,
+          },
+          {
+            q: "Are we going to get married?",
+            options: ["Yes! ❤️", "No", "Let's see", "Not sure"],
+            ans: 0,
+          },
+          {
+            q: "How much do I love you?",
+            options: [
+              "A little",
+              "A lot",
+              "More than yesterday",
+              "Infinity ♾️",
+            ],
+            ans: 3,
+          },
+        ],
+      };
+
+      const CONFIG = {
+        startDate: new Date("2025-06-28T00:00:00").getTime(),
+        konamiCode: [
+          "ArrowUp",
+          "ArrowUp",
+          "ArrowDown",
+          "ArrowDown",
+          "ArrowLeft",
+          "ArrowRight",
+          "ArrowLeft",
+          "ArrowRight",
+          "b",
+          "a",
+        ],
+        keysPressed: [],
+      };
+      let currentMemoryIndex = 0;
+      let isSpotifyPlaying = false;
+      const bgMusic = document.getElementById("bg-music");
+      const voicePlayer = document.getElementById("voice-player");
+      const chimePlayer = document.getElementById("gift-chime");
+
+      document.addEventListener("DOMContentLoaded", () => {
+        gsap.registerPlugin(ScrollTrigger);
+        loadLocalStorage();
+        initCoreInteractions();
+        populateDynamicUI();
+        initHeartGarden();
+      });
+
+      // Core Init
+      function initCoreInteractions() {
+        document.getElementById("btn-decline").onclick = () => {
+          const msg = document.getElementById("wrong-msg");
+          msg.classList.replace("opacity-0", "opacity-100");
+          gsap.to("#btn-decline", {
+            x: 10,
+            yoyo: true,
+            repeat: 5,
+            duration: 0.1,
+          });
+          setTimeout(
+            () => msg.classList.replace("opacity-100", "opacity-0"),
+            2000,
+          );
+        };
+        document.getElementById("btn-accept").onclick = () => {
+          bgMusic.volume = 0.3;
+          bgMusic.play().catch((e) => console.log(e));
+          gsap.to(document.getElementById("intro-screen"), {
+            opacity: 0,
+            duration: 1,
+            onComplete: () => {
+              document.getElementById("intro-screen").style.display = "none";
+              document.getElementById("app-content").classList.remove("hidden");
+              initThreeJSConstellation();
+              startTimers();
+              animateScrollSections();
+              setWeather("stars");
+            },
+          });
+        };
+        document.getElementById("music-btn").onclick = function () {
+          const i = this.querySelector("i");
+          if (bgMusic.paused) {
+            bgMusic.play();
+            i.classList.replace("ph-speaker-slash", "ph-speaker-high");
+          } else {
+            bgMusic.pause();
+            i.classList.replace("ph-speaker-high", "ph-speaker-slash");
+          }
+        };
+        document.getElementById("weather-btn").onclick = () => {
+          const m = document.getElementById("weather-modal");
+          m.classList.toggle("hidden");
+          m.classList.toggle("flex");
+        };
+        const hbBtn = document.getElementById("heartbeat-btn");
+        const hbSound = document.getElementById("heartbeat-sound");
+        let isHb = false;
+        hbBtn.onclick = () => {
+          isHb = !isHb;
+          if (isHb) {
+            hbSound.play();
+            document.body.classList.add("animate-heartbeat");
+            hbBtn.classList.add("bg-netflix/20", "border-netflix");
+          } else {
+            hbSound.pause();
+            document.body.classList.remove("animate-heartbeat");
+            hbBtn.classList.remove("bg-netflix/20", "border-netflix");
+          }
+        };
+        window.addEventListener("keydown", (e) => {
+          CONFIG.keysPressed.push(e.key);
+          CONFIG.keysPressed.splice(
+            -CONFIG.konamiCode.length - 1,
+            CONFIG.keysPressed.length - CONFIG.konamiCode.length,
+          );
+          if (CONFIG.keysPressed.join("").includes(CONFIG.konamiCode.join("")))
+            alert("EASTER EGG: Budhua loves you to the moon and back! 💖");
+        });
+      }
+
+      // Generate UI dynamically (Modified to use Local DB)
+      function populateDynamicUI() {
+        updateMemoryEngine();
+        const tlCont = document.getElementById("story-timeline");
+        DB.timeline.forEach((t) => {
+          tlCont.innerHTML += `<div class="mb-8 relative"><div class="absolute -left-[30px] bg-black border-2 border-rosegold w-7 h-7 rounded-full flex items-center justify-center text-xs shadow-[0_0_10px_rgba(183,110,121,0.5)]">${t.icon}</div><span class="text-rosegold text-xs font-bold tracking-wider">${t.d}</span><h3 class="text-xl font-heading text-white">${t.t}</h3></div>`;
+        });
+
+        // Netflix Wall now uses generic video thumbnail logic or first image as thumbnail
+        const nxCont = document.getElementById("netflix-wall");
+        DB.videos.forEach((vid, i) => {
+          nxCont.innerHTML += `<div class="netflix-item" style="background-image: url('assets/images/gallery${i + 1}.jpg')"><div class="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 hover:opacity-100 transition"><i class="ph-fill ph-play-circle text-5xl"></i></div><div class="absolute bottom-2 left-2 text-sm font-bold bg-black/60 px-2 py-1 rounded">Memory Video ${i + 1}.mp4</div></div>`;
+        });
+
+        const galGrid = document.getElementById("phone-gallery-grid");
+        const masonry = document.getElementById("masonry-gallery");
+        const polCont = document.getElementById("polaroid-container");
+        const vGal = document.getElementById("vault-gallery");
+        DB.images.forEach((img, i) => {
+          galGrid.innerHTML += `<div class="aspect-square bg-zinc-800 overflow-hidden cursor-pointer hover:opacity-80"><img src="${img}" class="w-full h-full object-cover" onerror="this.src='https://via.placeholder.com/150'"></div>`;
+          masonry.innerHTML += `<div class="mb-4 break-inside-avoid"><img src="${img}" class="w-full rounded-lg shadow-lg hover:opacity-80 transition cursor-pointer" onerror="this.src='https://via.placeholder.com/300'"></div>`;
+          if (i < 5) {
+            polCont.innerHTML += `<div class="polaroid absolute w-36 sm:w-44 aspect-[3/4] group select-none" style="top:${Math.random() * 30 + 10}%; left:${Math.random() * 60 + 5}%; transform: rotate(${Math.random() * 30 - 15}deg);" onmousedown="dragElement(this, event)" ontouchstart="dragElement(this, event)" onclick="this.classList.toggle('flipped')"><div class="relative w-full h-full transition-transform duration-500 transform-style-3d"><div class="polaroid-front absolute inset-0 bg-white p-2 pb-10 shadow-lg"><img src="${img}" class="w-full h-full object-cover" onerror="this.src='https://via.placeholder.com/300'"><div class="absolute bottom-2 left-0 w-full text-center text-black font-handwriting">Memory ${i + 1}</div></div><div class="polaroid-back absolute inset-0 bg-[#fff8e7] flex items-center justify-center p-4 shadow-lg text-center font-handwriting text-xl">Love you ❤️</div></div></div>`;
+          }
+          if (i < 4) {
+            vGal.innerHTML += `<img src="${img}" class="rounded-xl object-cover aspect-square border border-white/20 hover:scale-105 transition shadow-lg" onerror="this.src='https://via.placeholder.com/150'">`;
+          }
+        });
+
+        const voiceCont = document.getElementById("voice-timeline");
+        DB.voices.forEach((v) => {
+          voiceCont.innerHTML += `<div class="glass-panel p-4 rounded-2xl flex items-center gap-4 cursor-pointer hover:bg-white/5 transition voice-track"><button class="w-12 h-12 bg-rosegold rounded-full flex items-center justify-center text-white transition hover:scale-105" onclick="toggleVoicePlay(this, '${v.file}')"><i class="ph-fill ph-play"></i></button><div class="flex-1"><h4 class="font-bold">${v.title}</h4><p class="text-xs text-white/50">${v.date}</p></div><div class="waveform h-8 flex items-end">${Array(
+            12,
+          )
+            .fill(0)
+            .map(
+              () =>
+                `<div class="wave-bar" style="height:${Math.random() * 16 + 4}px"></div>`,
+            )
+            .join(
+              "",
+            )}</div><span class="text-xs text-white/50 font-mono">${v.duration}</span></div>`;
+        });
+
+        const reasonsCont = document.getElementById("reasons-container");
+        DB.reasonsAndPromises.forEach((r, i) => {
+          reasonsCont.innerHTML += `<div class="flex-none w-48 h-64 flip-card cursor-pointer" onclick="this.classList.toggle('flipped')"><div class="flip-card-inner"><div class="flip-card-front bg-white/5 border border-white/10 flex flex-col items-center justify-center p-4"><span class="text-xs text-white/40 absolute top-4 left-4">#${i + 1}</span><i class="ph-fill ph-heart text-4xl ${i % 2 === 0 ? "text-softpink" : "text-rosegold"} mb-2"></i><span class="text-sm">Tap to read</span></div><div class="flip-card-back bg-rosegold/20 border border-rosegold/40 flex items-center justify-center p-4 text-center font-handwriting text-xl leading-snug">${r}</div></div></div>`;
+        });
+        const capCont = document.getElementById("capsules-container");
+        [
+          { y: 2027, msg: "Locked until Year 2" },
+          { y: 2028, msg: "Locked until Year 3" },
+        ].forEach((d) => {
+          capCont.innerHTML += `<div class="glass-card p-6 rounded-2xl border-white/5 flex flex-col items-center text-center"><i class="ph-fill ph-lock-key text-4xl text-white/30 mb-4"></i><h4 class="font-bold">28 Jun ${d.y}</h4><p class="text-[10px] text-white/50 mt-1 uppercase">${d.msg}</p></div>`;
+        });
+        renderBucketList();
+      }
+
+      // Vault Logic
+      document.getElementById("secret-btn").onclick = () => {
+        if (
+          document.getElementById("secret-input").value.toLowerCase().trim() ===
+          "amar sona"
+        ) {
+          document.getElementById("vault-login").classList.add("hidden");
+          document.getElementById("secret-content").classList.remove("hidden");
+          document.getElementById("secret-content").classList.add("flex");
+          document.getElementById("secret-error").classList.add("hidden");
+          document.getElementById("vault-icon").className =
+            "ph-fill ph-lock-key-open text-4xl text-green-400 mb-4 animate-bounce";
+          confetti({ particleCount: 50 });
+        } else {
+          document.getElementById("secret-error").classList.remove("hidden");
+        }
+      };
+      function lockVault() {
+        document.getElementById("vault-login").classList.remove("hidden");
+        document.getElementById("secret-content").classList.add("hidden");
+        document.getElementById("secret-content").classList.remove("flex");
+        document.getElementById("vault-icon").className =
+          "ph-fill ph-lock-key text-4xl text-rosegold mb-4";
+        document.getElementById("secret-input").value = "";
+      }
+
+      // Heart Garden Logic
+      function initHeartGarden() {
+        let flowers = 0;
+        document
+          .getElementById("garden-area")
+          .addEventListener("click", function (e) {
+            if (flowers >= 100) return;
+            const rect = this.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            const fl = document.createElement("div");
+            fl.innerHTML = "🌹";
+            fl.className =
+              "absolute text-xl pointer-events-none transition-transform transform scale-0 duration-500 origin-bottom z-10";
+            fl.style.left = x - 10 + "px";
+            fl.style.top = y - 10 + "px";
+            this.appendChild(fl);
+            requestAnimationFrame(() => {
+              fl.classList.remove("scale-0");
+              fl.classList.add("scale-100");
+            });
+            flowers++;
+            document.getElementById("flower-count").innerText = flowers;
+            if (flowers === 100) {
+              setTimeout(
+                () => alert("Garden Complete! You grew a giant heart! ❤️"),
+                500,
+              );
+              confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 } });
+            }
+          });
+      }
+
+      // Premium Gifts
+      function openPremiumGift(type) {
+        const targetBox = event.currentTarget;
+        targetBox.classList.add("open");
+        chimePlayer.play().catch((e) => console.log(e));
+        setTimeout(() => {
+          const modal = document.getElementById("premium-gift-modal");
+          const contentArea = document.getElementById("gift-content-area");
+          modal.classList.remove("hidden");
+          modal.classList.add("flex");
+          if (type === "memory_card") {
+            contentArea.innerHTML = `<div class="bg-white p-4 pb-12 rounded-xl shadow-2xl transform rotate-3 scale-110"><img src="${DB.memories[0].img}" class="w-64 h-64 object-cover border border-gray-200 shadow-inner" onerror="this.src='https://via.placeholder.com/300'"><p class="font-handwriting text-2xl text-black mt-4 text-center">Our beautiful journey... ❤️</p></div>`;
+          } else if (type === "special_video") {
+            contentArea.innerHTML = `<div class="bg-gradient-to-br from-purple-800 to-indigo-900 p-8 rounded-3xl shadow-[0_0_40px_rgba(138,43,226,0.5)] border border-white/20 w-full max-w-sm"><i class="ph-fill ph-video-camera text-6xl text-pink-300 mb-4 animate-bounce"></i><h3 class="text-2xl font-heading text-white mb-4">Top Secret Video</h3><div class="w-full h-40 bg-black/50 rounded-xl flex items-center justify-center border border-white/10 mb-4"><i class="ph-fill ph-play-circle text-5xl text-white/50"></i></div><p class="text-sm text-pink-200 italic">"I love you infinity."</p></div>`;
+          }
+          confetti({
+            particleCount: 150,
+            spread: 100,
+            origin: { y: 0.6 },
+            colors: ["#FFD700", "#FFB6C1", "#8E2DE2"],
+          });
+        }, 800);
+      }
+
+      // Arcade Games
+      function openGame(g) {
+        document.getElementById(`modal-${g}`).classList.remove("hidden");
+        document.getElementById(`modal-${g}`).classList.add("flex");
+        if (g === "memory") initMemoryGame();
+        if (g === "quiz") initQuiz();
+        if (g === "catch") initCatchGame();
+      }
+      function closeGame(g) {
+        document.getElementById(`modal-${g}`).classList.add("hidden");
+        document.getElementById(`modal-${g}`).classList.remove("flex");
+        if (g === "catch") cancelAnimationFrame(catchAnimReq);
+      }
+
+      function initMemoryGame() {
+        const b = document.getElementById("memory-board");
+        const em = ["💍", "📸", "🧸", "💌", "🥂", "🌹"];
+        let c = [...em, ...em].sort(() => Math.random() - 0.5);
+        let f = [];
+        let m = 0;
+        b.innerHTML = "";
+        document.getElementById("memory-msg").classList.add("hidden");
+        c.forEach((e) => {
+          const d = document.createElement("div");
+          d.className =
+            "h-16 sm:h-20 bg-white/10 rounded-xl flex items-center justify-center text-3xl cursor-pointer hover:bg-white/20 transition border border-white/5";
+          d.dataset.e = e;
+          d.innerHTML = `<span class="opacity-0 transition-opacity pointer-events-none">${e}</span>`;
+          d.onclick = function () {
+            if (
+              f.length < 2 &&
+              !this.classList.contains("matched") &&
+              !f.includes(this)
+            ) {
+              this.querySelector("span").classList.remove("opacity-0");
+              this.classList.add("bg-white/30");
+              f.push(this);
+              if (f.length === 2)
+                setTimeout(() => {
+                  if (f[0].dataset.e === f[1].dataset.e) {
+                    f.forEach((x) =>
+                      x.classList.add(
+                        "matched",
+                        "border-rosegold",
+                        "bg-rosegold/20",
+                      ),
+                    );
+                    m++;
+                    if (m === em.length) {
+                      document
+                        .getElementById("memory-msg")
+                        .classList.remove("hidden");
+                      confetti();
+                    }
+                  } else {
+                    f.forEach((x) => {
+                      x.querySelector("span").classList.add("opacity-0");
+                      x.classList.remove("bg-white/30");
+                    });
+                  }
+                  f = [];
+                }, 600);
+            }
+          };
+          b.appendChild(d);
+        });
+      }
+
+      let currentQuiz = 0;
+      function initQuiz() {
+        currentQuiz = 0;
+        document.getElementById("quiz-msg").classList.add("hidden");
+        loadQuizQuestion();
+      }
+      function loadQuizQuestion() {
+        if (currentQuiz >= DB.quiz.length) {
+          document.getElementById("quiz-progress").innerText =
+            "Quiz Completed!";
+          document.getElementById("quiz-question").innerText =
+            "You know me perfectly! I love you! ❤️";
+          document.getElementById("quiz-options").innerHTML = "";
+          confetti();
+          return;
+        }
+        const q = DB.quiz[currentQuiz];
+        document.getElementById("quiz-progress").innerText =
+          `Question ${currentQuiz + 1} of ${DB.quiz.length}`;
+        document.getElementById("quiz-question").innerText = q.q;
+        const opts = document.getElementById("quiz-options");
+        opts.innerHTML = "";
+        q.options.forEach((opt, idx) => {
+          const btn = document.createElement("button");
+          btn.className =
+            "w-full py-3 bg-white/10 rounded-xl hover:bg-rosegold transition text-sm font-bold border border-white/5";
+          btn.innerText = opt;
+          btn.onclick = () => {
+            if (idx === q.ans) {
+              btn.classList.add("bg-green-500");
+              document.getElementById("quiz-msg").classList.remove("hidden");
+              setTimeout(() => {
+                document.getElementById("quiz-msg").classList.add("hidden");
+                currentQuiz++;
+                loadQuizQuestion();
+              }, 1000);
+            } else {
+              btn.classList.add("bg-red-500", "animate-pulse");
+              setTimeout(
+                () => btn.classList.remove("bg-red-500", "animate-pulse"),
+                800,
+              );
+            }
+          };
+          opts.appendChild(btn);
+        });
+      }
+
+      let currentWheelRotation = 0;
+      function spinLoveWheel() {
+        const wheel = document.getElementById("spin-wheel");
+        const res = document.getElementById("wheel-result");
+        res.classList.add("hidden");
+        const spinAmount = Math.floor(Math.random() * 1800) + 1440;
+        currentWheelRotation += spinAmount;
+        wheel.style.transform = `rotate(${currentWheelRotation}deg)`;
+        setTimeout(() => {
+          const actualDeg = currentWheelRotation % 360;
+          let prize = "";
+          if (actualDeg >= 330 || actualDeg < 30) prize = "Romantic Hug";
+          else if (actualDeg < 90) prize = "Give a Kiss";
+          else if (actualDeg < 150) prize = "Ice Cream";
+          else if (actualDeg < 210) prize = "Cuddles";
+          else if (actualDeg < 270) prize = "Massage";
+          else prize = "Movie Night";
+          res.innerText = `You won: ${prize}! 🎉`;
+          res.classList.remove("hidden");
+          confetti({ particleCount: 50 });
+        }, 4000);
+      }
+
+      let catchAnimReq,
+        basketX = 150,
+        hearts = [],
+        score = 0;
+      function initCatchGame() {
+        const cvs = document.getElementById("catch-canvas");
+        const ctx = cvs.getContext("2d");
+        cvs.width = cvs.clientWidth;
+        cvs.height = cvs.clientHeight;
+        score = 0;
+        hearts = [];
+        basketX = cvs.width / 2;
+        document.getElementById("catch-score").innerText = score;
+        document.getElementById("catch-win").classList.add("hidden");
+        document.getElementById("catch-win").classList.remove("flex");
+        cvs.addEventListener("touchmove", (e) => {
+          e.preventDefault();
+          const rect = cvs.getBoundingClientRect();
+          basketX = e.touches[0].clientX - rect.left;
+        });
+        cvs.addEventListener("mousemove", (e) => {
+          const rect = cvs.getBoundingClientRect();
+          basketX = e.clientX - rect.left;
+        });
+        function loop() {
+          ctx.clearRect(0, 0, cvs.width, cvs.height);
+          ctx.fillStyle = "white";
+          ctx.fillRect(basketX - 30, cvs.height - 20, 60, 10);
+          if (Math.random() < 0.05)
+            hearts.push({
+              x: Math.random() * (cvs.width - 20) + 10,
+              y: -20,
+              speed: Math.random() * 2 + 2,
+            });
+          ctx.font = "20px Arial";
+          for (let i = 0; i < hearts.length; i++) {
+            let h = hearts[i];
+            h.y += h.speed;
+            ctx.fillText("❤️", h.x - 10, h.y);
+            if (
+              h.y > cvs.height - 20 &&
+              h.y < cvs.height &&
+              h.x > basketX - 40 &&
+              h.x < basketX + 40
+            ) {
+              score++;
+              document.getElementById("catch-score").innerText = score;
+              hearts.splice(i, 1);
+              i--;
+              if (score >= 10) {
+                document.getElementById("catch-win").classList.remove("hidden");
+                document.getElementById("catch-win").classList.add("flex");
+                confetti();
+                return;
+              }
+            } else if (h.y > cvs.height) {
+              hearts.splice(i, 1);
+              i--;
+            }
+          }
+          catchAnimReq = requestAnimationFrame(loop);
+        }
+        loop();
+      }
+
+      // Backgrounds & Utils
+      function updateMemoryEngine() {
+        const card = document.getElementById("memory-card");
+        const mem = DB.memories[currentMemoryIndex];
+        gsap.to(card, {
+          opacity: 0,
+          scale: 0.95,
+          duration: 0.3,
+          onComplete: () => {
+            document.getElementById("mem-img").src = mem.img;
+            document.getElementById("mem-title").innerText = mem.title;
+            document.getElementById("mem-desc").innerText = mem.desc;
+            gsap.to(card, {
+              opacity: 1,
+              scale: 1,
+              duration: 0.5,
+              ease: "back.out",
+            });
+          },
+        });
+      }
+      function nextMemory() {
+        currentMemoryIndex = (currentMemoryIndex + 1) % DB.memories.length;
+        updateMemoryEngine();
+      }
+      let zIndex = 50;
+      function dragElement(elmnt, e) {
+        if (e.type === "touchstart") e = e.touches[0];
+        let pos1 = 0,
+          pos2 = 0,
+          pos3 = e.clientX,
+          pos4 = e.clientY;
+        elmnt.style.zIndex = ++zIndex;
+        document.onmouseup = closeDrag;
+        document.ontouchend = closeDrag;
+        document.onmousemove = elementDrag;
+        document.ontouchmove = elementDrag;
+        function elementDrag(e2) {
+          e2.preventDefault();
+          let ev = e2.type === "touchmove" ? e2.touches[0] : e2;
+          pos1 = pos3 - ev.clientX;
+          pos2 = pos4 - ev.clientY;
+          pos3 = ev.clientX;
+          pos4 = ev.clientY;
+          elmnt.style.top = elmnt.offsetTop - pos2 + "px";
+          elmnt.style.left = elmnt.offsetLeft - pos1 + "px";
+        }
+        function closeDrag() {
+          document.onmouseup = null;
+          document.onmousemove = null;
+          document.ontouchend = null;
+          document.ontouchmove = null;
+        }
+      }
+      function loadLocalStorage() {
+        const s = localStorage.getItem("buchuaBucket");
+        if (s) {
+          const p = JSON.parse(s);
+          p.forEach((item) => {
+            const b = DB.bucket.find((x) => x.id === item.id);
+            if (b) b.done = item.done;
+          });
+        }
+      }
+      function renderBucketList() {
+        const cont = document.getElementById("bucket-list");
+        let d = 0;
+        cont.innerHTML = DB.bucket
+          .map((b) => {
+            if (b.done) d++;
+            return `<div class="flex items-center gap-3 cursor-pointer group mb-2" onclick="toggleBucket('${b.id}')"><div class="w-5 h-5 rounded border border-rosegold flex items-center justify-center transition-colors ${b.done ? "bg-rosegold" : ""}">${b.done ? '<i class="ph-bold ph-check text-black text-xs"></i>' : ""}</div><span class="text-sm ${b.done ? "text-white/40 line-through" : "text-white group-hover:text-rosegold transition"}">${b.text}</span></div>`;
+          })
+          .join("");
+        document.getElementById("bucket-progress").style.width =
+          (d / DB.bucket.length) * 100 + "%";
+        localStorage.setItem("buchuaBucket", JSON.stringify(DB.bucket));
+      }
+      function toggleBucket(id) {
+        const i = DB.bucket.find((b) => b.id === id);
+        i.done = !i.done;
+        if (i.done) confetti({ particleCount: 30, origin: { y: 0.8 } });
+        renderBucketList();
+      }
+
+      document.getElementById("finale-btn").onclick = () => {
+        gsap.to(document.getElementById("app-content"), {
+          opacity: 0,
+          duration: 1,
+        });
+        const fo = document.getElementById("finale-overlay");
+        fo.classList.remove("hidden");
+        fo.classList.add("flex");
+        fo.style.opacity = 0;
+        gsap.to(fo, {
+          opacity: 1,
+          duration: 1,
+          onComplete: () => {
+            const lines = [
+              "365 Days Down...",
+              "A Lifetime To Go...",
+              "Happy 1st Anniversary Meri Buchua ❤️",
+            ];
+            let idx = 0;
+            function typeL() {
+              if (idx >= lines.length) {
+                var end = Date.now() + 15000;
+                (function frame() {
+                  confetti({
+                    particleCount: 5,
+                    angle: 60,
+                    spread: 55,
+                    origin: { x: 0 },
+                    colors: ["#B76E79", "#FFB6C1", "#ffffff"],
+                  });
+                  confetti({
+                    particleCount: 5,
+                    angle: 120,
+                    spread: 55,
+                    origin: { x: 1 },
+                    colors: ["#B76E79", "#FFB6C1", "#ffffff"],
+                  });
+                  if (Date.now() < end) requestAnimationFrame(frame);
+                })();
+                return;
+              }
+              const l = lines[idx];
+              let c = 0;
+              document.getElementById("typewriter-text").innerHTML +=
+                `<div id="line-${idx}" class="mb-4"></div>`;
+              const el = document.getElementById(`line-${idx}`);
+              function typeC() {
+                if (c < l.length) {
+                  el.innerHTML += l.charAt(c);
+                  c++;
+                  setTimeout(typeC, 80);
+                } else {
+                  idx++;
+                  setTimeout(typeL, 1200);
+                }
+              }
+              typeC();
+            }
+            typeL();
+          },
+        });
+      };
+
+      // Voice Player Update for Local Files
+      function toggleVoicePlay(btn, audioFile) {
+        const track = btn.closest(".voice-track");
+        const isPlaying = track.classList.contains("playing");
+        const icon = btn.querySelector("i");
+        document.querySelectorAll(".voice-track").forEach((t) => {
+          t.classList.remove("playing");
+          t.querySelector("i").classList.replace("ph-pause", "ph-play");
+        });
+        voicePlayer.pause();
+        if (!isPlaying) {
+          voicePlayer.src = audioFile; // Sets local path
+          track.classList.add("playing");
+          icon.classList.replace("ph-play", "ph-pause");
+          voicePlayer
+            .play()
+            .catch((e) => console.log("Audio not found in assets folder yet."));
+        }
+      }
+      document.getElementById("spotify-play-btn").onclick = function () {
+        const icon = this.querySelector("i");
+        isSpotifyPlaying = !isSpotifyPlaying;
+        if (isSpotifyPlaying) {
+          icon.classList.replace("ph-play", "ph-pause");
+        } else {
+          icon.classList.replace("ph-pause", "ph-play");
+        }
+      };
+      function animateScrollSections() {
+        gsap.to(".gsap-init", {
+          y: 0,
+          opacity: 1,
+          duration: 1,
+          stagger: 0.2,
+          ease: "power3.out",
+        });
+        document.querySelectorAll(".gsap-scroll").forEach((sec) => {
+          gsap.to(sec, {
+            scrollTrigger: { trigger: sec, start: "top 85%" },
+            y: -20,
+            opacity: 1,
+            duration: 1,
+            ease: "power2.out",
+          });
+        });
+      }
+      function setWeather(type) {
+        const layer = document.getElementById("weather-layer");
+        document.getElementById("weather-modal").classList.add("hidden");
+        layer.innerHTML = "";
+        layer.className = "";
+        if (type === "rain") {
+          for (let i = 0; i < 50; i++) {
+            const drop = document.createElement("div");
+            drop.className = "raindrop";
+            drop.style.left = Math.random() * 100 + "vw";
+            drop.style.animationDuration = Math.random() * 1 + 0.5 + "s";
+            drop.style.animationDelay = Math.random() * 2 + "s";
+            layer.appendChild(drop);
+          }
+        } else if (type === "sunny") {
+          layer.classList.add("weather-sunny");
+        } else if (type === "anniversary") {
+          setInterval(
+            () =>
+              confetti({
+                particleCount: 15,
+                origin: { x: Math.random(), y: 0 },
+              }),
+            3000,
+          );
+        }
+      }
+      function startTimers() {
+        const el = document.getElementById("live-counter");
+        setInterval(() => {
+          const diff = new Date().getTime() - CONFIG.startDate;
+          if (diff < 0) return (el.innerHTML = "Waiting for June 28, 2025");
+          const d = Math.floor(diff / (1000 * 60 * 60 * 24));
+          const data = [
+            { l: "YRS", v: Math.floor(d / 365) },
+            { l: "MOS", v: Math.floor((d % 365) / 30) },
+            { l: "DYS", v: Math.floor((d % 365) % 30) },
+            { l: "HRS", v: Math.floor((diff / (1000 * 60 * 60)) % 24) },
+            { l: "MIN", v: Math.floor((diff / 1000 / 60) % 60) },
+            { l: "SEC", v: Math.floor((diff / 1000) % 60) },
+          ];
+          el.innerHTML = data
+            .map(
+              (i) =>
+                `<div class="flex flex-col"><span class="text-white">${i.v.toString().padStart(2, "0")}</span><span class="text-[10px] text-white/50 tracking-widest">${i.l}</span></div>`,
+            )
+            .join("");
+        }, 1000);
+      }
+      function openApp(id) {
+        document
+          .getElementById("app-" + id)
+          .classList.remove("translate-x-full");
+        if (id === "whatsapp") initChatReplay();
+      }
+      function closeApp(id) {
+        document.getElementById("app-" + id).classList.add("translate-x-full");
+      }
+      let chatInterval;
+      function initChatReplay() {
+        const cont = document.getElementById("chat-replay-container");
+        const btn = document.getElementById("start-chat-btn");
+        cont.innerHTML = `<div class="bg-[#182229] text-white/50 text-[10px] py-1 px-3 rounded-lg self-center mb-2">28 June 2025</div>`;
+        btn.onclick = () => {
+          btn.style.display = "none";
+          let i = 0;
+          function nextMsg() {
+            if (i >= DB.chats.length) {
+              btn.style.display = "block";
+              btn.innerText = "Replay Again";
+              return;
+            }
+            const msg = DB.chats[i];
+            const isMe = msg.sender === "me";
+            const typ = document.createElement("div");
+            typ.className = `p-2 max-w-[70%] text-sm mb-2 shadow-sm relative ${isMe ? "wa-msg-out self-end" : "wa-msg-in self-start"} typing-indicator`;
+            typ.innerHTML = `<span></span><span></span><span></span>`;
+            cont.appendChild(typ);
+            cont.scrollTop = cont.scrollHeight;
+            setTimeout(() => {
+              typ.remove();
+              const mDiv = document.createElement("div");
+              mDiv.className = `p-2 max-w-[70%] text-sm mb-2 shadow-sm relative ${isMe ? "wa-msg-out self-end" : "wa-msg-in self-start"}`;
+              mDiv.innerHTML = `${msg.text} <span class="text-[9px] text-white/50 float-right mt-2 ml-2 block">10:${10 + i} PM ${isMe ? '<i class="ph-bold ph-check-all text-[#53bdeb]"></i>' : ""}</span>`;
+              cont.appendChild(mDiv);
+              cont.scrollTop = cont.scrollHeight;
+              i++;
+              chatInterval = setTimeout(nextMsg, Math.random() * 1500 + 1000);
+            }, 1200);
+          }
+          nextMsg();
+        };
+      }
+      function initThreeJSConstellation() {
+        const container = document.getElementById("webgl-container");
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(
+          75,
+          window.innerWidth / window.innerHeight,
+          0.1,
+          1000,
+        );
+        camera.position.z = 40;
+        const renderer = new THREE.WebGLRenderer({
+          alpha: true,
+          antialias: true,
+        });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        container.appendChild(renderer.domElement);
+        const geometry = new THREE.BufferGeometry();
+        const positions = new Float32Array(1500 * 3);
+        for (let i = 0; i < 1500; i++) {
+          const t = Math.random() * Math.PI * 2;
+          const r = Math.random();
+          let x = 16 * Math.pow(Math.sin(t), 3);
+          let y =
+            13 * Math.cos(t) -
+            5 * Math.cos(2 * t) -
+            2 * Math.cos(3 * t) -
+            Math.cos(4 * t);
+          x = x * r + (Math.random() - 0.5) * 15;
+          y = y * r + (Math.random() - 0.5) * 15;
+          let z = (Math.random() - 0.5) * 30;
+          positions[i * 3] = x;
+          positions[i * 3 + 1] = y;
+          positions[i * 3 + 2] = z;
+        }
+        geometry.setAttribute(
+          "position",
+          new THREE.BufferAttribute(positions, 3),
+        );
+        const material = new THREE.PointsMaterial({
+          color: 0xffb6c1,
+          size: 0.15,
+          transparent: true,
+          opacity: 0.8,
+        });
+        const stars = new THREE.Points(geometry, material);
+        scene.add(stars);
+        let mouseX = 0,
+          mouseY = 0;
+        document.addEventListener("mousemove", (e) => {
+          mouseX = (e.clientX / window.innerWidth) * 2 - 1;
+          mouseY = -(e.clientY / window.innerHeight) * 2 + 1;
+        });
+        function animate() {
+          requestAnimationFrame(animate);
+          stars.rotation.y += 0.001;
+          camera.position.x += (mouseX * 5 - camera.position.x) * 0.05;
+          camera.position.y += (mouseY * 5 - camera.position.y) * 0.05;
+          camera.lookAt(scene.position);
+          renderer.render(scene, camera);
+        }
+        animate();
+      }
+      function showCertificate() {
+        document.getElementById("cert-modal").classList.remove("hidden");
+        document.getElementById("cert-modal").classList.add("flex");
+      }
+      function downloadPDF() {
+        html2pdf()
+          .set({
+            margin: 0,
+            filename: "Buchua_Anniversary.pdf",
+            image: { type: "jpeg", quality: 0.98 },
+            html2canvas: { scale: 2 },
+            jsPDF: { unit: "in", format: "letter", orientation: "landscape" },
+          })
+          .from(document.getElementById("certificate-container"))
+          .save();
+      }
+      document.getElementById("ai-toggle").onclick = () => {
+        const cw = document.getElementById("ai-chat-window");
+        cw.classList.toggle("hidden");
+        setTimeout(() => cw.classList.toggle("scale-0"), 10);
+      };
+      function sendChat() {
+        const i = document.getElementById("ai-input");
+        const m = document.getElementById("ai-messages");
+        const t = i.value.trim();
+        if (!t) return;
+        m.innerHTML += `<div class="bg-rosegold text-white p-2 px-3 rounded-xl rounded-tr-none self-end max-w-[85%]">${t}</div>`;
+        i.value = "";
+        m.scrollTop = m.scrollHeight;
+        setTimeout(() => {
+          let r = [
+            "Calculating love... WARNING! Value exceeds limits! ❤️",
+            "Budhua ki diary says you are the prettiest girl alive.",
+            "I am just an AI, but even I can tell wo tumhare liye pagal hai.",
+          ][Math.floor(Math.random() * 3)];
+          if (t.toLowerCase().includes("secret"))
+            r =
+              "The secret is... he wants to spend his entire life with you. 💍";
+          m.innerHTML += `<div class="bg-white/10 p-2 px-3 rounded-xl rounded-tl-none self-start max-w-[85%] text-white">${r}</div>`;
+          m.scrollTop = m.scrollHeight;
+        }, 800);
+      }
+      document.getElementById("ai-send").onclick = sendChat;
+      document.getElementById("ai-input").onkeypress = (e) => {
+        if (e.key === "Enter") sendChat();
+      };
+    </script>
+  </body>
+</html>
